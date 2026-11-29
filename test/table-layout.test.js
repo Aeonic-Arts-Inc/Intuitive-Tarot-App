@@ -1,4 +1,4 @@
-// The Table layout (2026-11-29): one screen, a card panel that behaves as a dialog,
+// The Table layout (2026-11-29), previewed at table.html: one screen, a card panel that behaves as a dialog,
 // and no draft Waite quotes on screen. Behaviour was also checked in a simulated
 // browser (see the pull request); these checks keep the wiring from slipping.
 'use strict';
@@ -7,7 +7,7 @@ const assert = require('node:assert/strict');
 const fs = require('fs');
 const path = require('path');
 
-const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+const html = fs.readFileSync(path.join(__dirname, '..', 'table.html'), 'utf8');
 
 test('the spread sits above the deck, and the after-deal row has Written reading, New reading and More', () => {
   assert.ok(html.indexOf('id="spread"') < html.indexOf('id="table"'), 'spread above the deck');

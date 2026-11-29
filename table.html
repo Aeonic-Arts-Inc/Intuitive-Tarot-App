@@ -1,0 +1,1442 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Intuitive Shuffle (The Table preview)</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="Hold to shuffle a 78-card tarot deck. Let go on the ding.">
+<script>
+  // Colours: follow the phone's dark or light mode until the reader picks one in Settings.
+  // Set before the page draws, so it never flashes the wrong colours. Nothing is saved.
+  document.documentElement.dataset.theme = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+</script>
+<style>
+  /* Colours come from the Aeonic Arts card back: deep teal, copper and cream.
+     Dark = "Teal night" (also the default); Light = "Parchment".
+     Edges and small text meet contrast checks: edges 3:1 against the table, text 4.5:1. */
+  :root {
+    color-scheme: dark;
+    --bg: #0b2629;
+    --body-top: #12393e;
+    --panel: #113338;
+    --panel-2: #173f44;
+    --table-bg: var(--panel);
+    --ink: #f2e9d8;
+    --muted: #a7c0bc;
+    --gold: #d08a52;
+    --gold-soft: rgba(208, 138, 82, 0.18);
+    --glow-rgb: 208, 138, 82;
+    --on-gold: #0b2629;
+    --line: #5a868c;
+    --slot-line: var(--line);
+    --scrim: rgba(4, 20, 22, 0.6);
+    --card-shadow: 0 4px 10px rgba(0, 0, 0, 0.45);
+    --sheet-shadow: 0 -8px 28px rgba(0, 0, 0, 0.5);
+    --wands: #e08a4f;
+    --cups: #6aa6e0;
+    --swords: #c9cfdb;
+    --coins: #79c08a;
+    --major: #d08a52;
+    --radius: 12px;
+    --tap: 44px;
+  }
+  /* Parchment: the table is a shade deeper than the page, and cards get a thin teal
+     edge and a firmer shadow, so cream cards stand out on cream paper. */
+  :root[data-theme="light"] {
+    color-scheme: light;
+    --bg: #eee4d2;
+    --body-top: #f6efe2;
+    --panel: #f7f0e3;
+    --panel-2: #e8dcc6;
+    --table-bg: #e1d1b3;
+    --ink: #173a3e;
+    --muted: #4c5753;
+    --gold: #86441c;
+    --gold-soft: rgba(134, 68, 28, 0.12);
+    --glow-rgb: 134, 68, 28;
+    --on-gold: #fff7ea;
+    --line: #8f7d60;
+    --slot-line: #8f7d60;
+    --scrim: rgba(38, 30, 20, 0.45);
+    --card-shadow: 0 0 0 1px rgba(23, 58, 62, 0.45), 0 4px 12px rgba(60, 40, 15, 0.38);
+    --sheet-shadow: 0 -8px 28px rgba(60, 40, 15, 0.3);
+    --wands: #a8501f;
+    --cups: #2d6a88;
+    --swords: #55606c;
+    --coins: #466f44;
+    --major: #86441c;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { margin: 0; }
+  body {
+    background: radial-gradient(ellipse at top, var(--body-top) 0%, var(--bg) 60%) fixed, var(--bg);
+    color: var(--ink);
+    font: 16px/1.45 Georgia, "Times New Roman", serif;
+    min-height: 100vh; min-height: 100svh;
+    overflow-x: hidden;
+  }
+  button:focus-visible, select:focus-visible, textarea:focus, [role="button"]:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+
+  /* ---- The Table: one screen. Top bar, question, spread switch, the spread, the deck
+     where the thumb rests, and one row of buttons. ---- */
+  .topbar {
+    position: sticky; top: 0; z-index: 5; display: flex; align-items: center; justify-content: space-between;
+    gap: 8px; padding: 4px 8px 4px 16px; padding-top: max(4px, env(safe-area-inset-top));
+    background: var(--bg); border-bottom: 1px solid var(--line);
+  }
+  .topbar h1 { font-size: 1.15rem; margin: 0; color: var(--gold); letter-spacing: 0.03em; font-weight: normal; }
+  .icon-btn {
+    min-width: var(--tap); min-height: var(--tap); display: inline-flex; align-items: center; justify-content: center;
+    background: none; border: 0; border-radius: 999px; color: var(--ink); cursor: pointer; padding: 0;
+  }
+  .icon-btn svg { width: 24px; height: 24px; }
+  .layout { max-width: 720px; margin: 0 auto; padding: 10px 16px calc(16px + env(safe-area-inset-bottom)); }
+  .stage { display: flex; flex-direction: column; gap: 10px; }
+
+  .btn, .seg button {
+    min-height: var(--tap); background: var(--panel); color: var(--ink); border: 1px solid var(--line);
+    border-radius: 999px; padding: 8px 16px; font: inherit; font-size: 0.95rem; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  }
+  .btn.primary { border-color: var(--gold); color: var(--gold); }
+  .btn:disabled { opacity: 0.5; cursor: default; }
+  .btn svg { width: 18px; height: 18px; flex: none; }
+
+  .ask { align-self: flex-start; border-style: solid; }
+  .qshow { margin: 0; font-style: italic; color: var(--ink); overflow-wrap: anywhere; }
+
+  /* Spread switch: the chosen spread gets a bolder copper edge, not colour alone. */
+  .seg { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+  .seg button { padding: 6px 4px; font-size: 0.9rem; border-radius: 10px; }
+  .seg button[aria-pressed="true"] { background: var(--gold-soft); border: 2.5px solid var(--gold); color: var(--gold); font-weight: bold; }
+  .hint { color: var(--muted); font-size: 0.82rem; margin: 0; }
+
+  /* Table and deck */
+  .table {
+    position: relative; padding: 12px 12px 10px; text-align: center;
+    background: var(--table-bg); border: 1px solid var(--line); border-radius: 18px;
+    touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+  }
+  .deck {
+    position: relative; width: var(--deck-w, min(96px, 15svh)); height: calc(var(--deck-w, min(96px, 15svh)) * 5 / 3); margin: 0 auto; cursor: grab;
+    border-radius: var(--radius); transition: box-shadow 0.3s, width 0.3s, height 0.3s;
+  }
+  /* After the ding the deck steps aside, smaller, so the cards have the stage. */
+  .table.dealt { flex-direction: row; justify-content: center; text-align: left; }
+  .table.dealt .deck { --deck-w: 54px; margin: 0; }
+  .table.dealt .status { flex: 1; max-width: 26em; }
+  .deck.disabled { cursor: not-allowed; opacity: 0.5; }
+  .deck .back { position: absolute; inset: 0; will-change: transform; }
+  /* Card back: Aeonic Arts art, (c) 2026 Dolores Puckett (see COPYRIGHT.md).
+     It reads the same upside down, so it never gives away a reversed card. */
+  .back {
+    border-radius: var(--radius);
+    background: #e6dccb url("img/card-back.jpg") center / 100% 100% no-repeat;
+    box-shadow: var(--card-shadow);
+  }
+  .status { margin: 0; min-height: 1.5em; color: var(--gold); font-size: 0.95rem; }
+  .status.quiet { color: var(--muted); }
+
+  /* Spread */
+  .spread { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(90px, 1fr)); }
+  .spread.one { grid-template-columns: minmax(100px, min(140px, 20svh)); justify-content: center; }
+  .spread.three { grid-template-columns: repeat(3, minmax(0, min(104px, 17svh))); justify-content: center; }
+  .slot { text-align: center; }
+  .slot .label { font-size: 0.8rem; color: var(--muted); margin-bottom: 4px; min-height: 1.4em; display: flex; align-items: flex-end; justify-content: center; }
+  .slot .holder { position: relative; aspect-ratio: 7 / 12; border: 1.5px dashed var(--slot-line); border-radius: var(--radius); perspective: 600px; }
+  .card { position: absolute; inset: 0; transform-style: preserve-3d; transition: transform 0.6s; }
+  .card.face-down { transform: rotateY(180deg); }
+  .card .front, .card .back { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; border-radius: var(--radius); }
+  .card .back { transform: rotateY(180deg); }
+  .front {
+    background: linear-gradient(160deg, #f6efdf, #e6dac0); color: #173a3e; border: 2px solid var(--accent, var(--gold));
+    display: flex; flex-direction: column; justify-content: space-between; padding: 8px 6px; box-shadow: var(--card-shadow);
+  }
+  .front .top { font-size: 0.75rem; color: var(--accent-ink, #6b5520); letter-spacing: 0.05em; }
+  .front .name { font-size: 0.92rem; line-height: 1.2; }
+  .front .foot { font-size: 0.75rem; color: #4c5753; min-height: 1em; }
+  .card.reversed .front .name, .card.reversed .front .top { transform: rotate(180deg); }
+  /* Card pictures: the Aeonic Arts edition of the 1909 deck (img/cards/NN.jpg). A reversed
+     card's picture is upside down, as on the table. The text stays for the Yes / No piles. */
+  .front.has-art { background: #e6dccb; border: 0; padding: 0; }
+  .front .art { position: absolute; inset: 0; border-radius: inherit; background: center / 100% 100% no-repeat; }
+  .card.reversed .front .art { transform: rotate(180deg); }
+  .front.has-art .top, .front.has-art .name { display: none; }
+  .front.has-art .foot { position: absolute; left: 3px; right: 3px; bottom: 3px; text-align: center; line-height: 1.15; }
+  .front.has-art .foot:not(:empty) { background: rgba(234, 223, 205, 0.94); color: #0e343a; border-radius: 6px; padding: 1px 3px; }
+  /* Celtic Cross, laid out like the table: 1 center, 2 across 1, 3 below, 4 left,
+     5 above, 6 right, staff 7-10 on the right from bottom to top. Cards are sized to fit
+     the screen's height as well as its width, so the cross and the deck show together. */
+  .spread.celtic {
+    --gap: 14px;
+    --cw: min(72px, calc((min(100vw - 32px, 688px) - 3 * var(--gap)) / 4), calc((100svh - 340px) / 7.6));
+    grid-template-columns: repeat(4, var(--cw));
+    grid-template-rows: repeat(8, calc(var(--cw) * 6 / 7));
+    gap: 5px var(--gap); justify-content: center;
+  }
+  .spread.celtic .slot { position: relative; }
+  .spread.celtic .label { display: none; }
+  .spread.celtic .holder { aspect-ratio: auto; height: 100%; }
+  .spread.celtic .c1 { grid-area: 4 / 2 / 6 / 3; }
+  .spread.celtic .c2 { grid-area: 4 / 2 / 6 / 3; z-index: 2; transform: rotate(90deg) scale(0.8); }
+  .spread.celtic .c3 { grid-area: 6 / 2 / 8 / 3; }
+  .spread.celtic .c4 { grid-area: 4 / 1 / 6 / 2; }
+  .spread.celtic .c5 { grid-area: 2 / 2 / 4 / 3; }
+  .spread.celtic .c6 { grid-area: 4 / 3 / 6 / 4; }
+  .spread.celtic .c7 { grid-area: 7 / 4 / 9 / 5; }
+  .spread.celtic .c8 { grid-area: 5 / 4 / 7 / 5; }
+  .spread.celtic .c9 { grid-area: 3 / 4 / 5 / 5; }
+  .spread.celtic .c10 { grid-area: 1 / 4 / 3 / 5; }
+  .spread.celtic .front { padding: 4px 3px; }
+  .spread.celtic .front .foot { font-size: 0.75rem; }
+  /* In the Celtic Cross the deck shrinks to a strip under the cross. */
+  .layout.celtic .table:not(.dealt) .deck { --deck-w: min(60px, 9svh); }
+  .listview { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+  .listview button { width: 100%; justify-content: flex-start; text-align: left; border-radius: 10px; }
+  .listview .ln { color: var(--gold); min-width: 1.6em; }
+  /* Yes / No: three piles, cards overlapped top to bottom in the order they were laid */
+  .spread.yesno { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; align-items: start; }
+  .pile .label { min-height: 1.6em; }
+  .pile .stack { position: relative; }
+  .pile .holder { position: absolute; left: 0; right: 0; aspect-ratio: 7 / 12; }
+  .pile .holder.empty { position: relative; }
+  .spread.yesno .front { justify-content: flex-start; gap: 2px; padding: 4px 5px; }
+  .spread.yesno .front .top { display: none; }
+  .spread.yesno .front .name { font-size: 0.75rem; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .spread.yesno .holder:last-child .front .name { white-space: normal; }
+  .spread.yesno .front .foot { font-size: 0.75rem; margin-top: auto; }
+  .spread.yesno .front.has-art .name { display: block; position: absolute; top: 0; left: 0; right: 0; padding: 2px 4px;
+    background: rgba(234, 223, 205, 0.94); color: #0e343a; border-radius: var(--radius) var(--radius) 0 0; }
+  .holder.ace .front { box-shadow: 0 0 0 3px var(--gold), var(--card-shadow); }
+  .verdict { padding: 12px; text-align: center; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); }
+  .verdict .answer { font-size: 1.6rem; color: var(--gold); margin: 0 0 6px; }
+  .verdict .why { font-size: 0.85rem; color: var(--muted); margin: 0; }
+  .num {
+    position: absolute; top: -8px; left: -8px; z-index: 3; width: 22px; height: 22px; border-radius: 999px;
+    background: var(--gold); color: var(--on-gold); font-size: 0.75rem; display: flex; align-items: center; justify-content: center;
+  }
+  .holder .card { cursor: pointer; }
+
+  .flyer { position: fixed; z-index: 10; pointer-events: none; border-radius: var(--radius); }
+  .after { display: none; gap: 8px; }
+  .after.show { display: flex; }
+  .after .btn { flex: 1 1 auto; padding: 8px 10px; }
+  .after .more { flex: 0 0 var(--tap); padding: 0; }
+  .banner { background: #4a1f2a; border: 1px solid #a14a5c; color: #ffd9df; padding: 10px 12px; border-radius: var(--radius); display: none; }
+  .banner.show { display: block; }
+
+  /* ---- Panels (sheets). Only one is open at a time. Each acts as a dialog: focus moves
+     in, a Close button sits at the top, Back or Escape closes it, and focus goes back to
+     what opened it. On a phone they rise from the bottom, so the spread stays in view. ---- */
+  .scrim { position: fixed; inset: 0; z-index: 19; background: var(--scrim); }
+  .sheet {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; max-height: 75svh; overflow: auto;
+    background: var(--panel); border: 1px solid var(--line); border-bottom: 0; border-radius: 18px 18px 0 0;
+    box-shadow: var(--sheet-shadow); padding: 4px 16px calc(16px + env(safe-area-inset-bottom));
+    max-width: 720px; margin: 0 auto;
+  }
+  .sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; position: sticky; top: 0; background: var(--panel); padding-top: 4px; }
+  .sheet-head h2 { font-size: 1.05rem; font-weight: normal; color: var(--gold); margin: 0; }
+  .sheet .setting { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 10px; font-size: 0.95rem; }
+  select { min-height: var(--tap); background: var(--panel-2); color: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; font: inherit; max-width: 60%; }
+  .sheet .hint { margin-top: 12px; }
+  textarea {
+    width: 100%; min-height: 96px; resize: vertical; padding: 10px 12px;
+    background: var(--panel-2); color: var(--ink); border: 1px solid var(--line);
+    border-radius: var(--radius); font: inherit;
+  }
+  label.q { display: block; font-size: 0.9rem; color: var(--muted); margin: 4px 0 8px; }
+  .sheet-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 12px; flex-wrap: wrap; }
+  /* The card panel: position, card name and, once Dolores approves them, Waite's words. */
+  .cp-body { display: flex; gap: 14px; align-items: flex-start; margin-top: 6px; }
+  .cp-card { position: relative; flex: none; width: 72px; aspect-ratio: 7 / 12; transition: width 0.25s; }
+  .cp-card .card { transition: none; }
+  .cardsheet.large .cp-body { flex-direction: column; align-items: center; }
+  .cardsheet.large .cp-card { width: min(240px, 62vw); }
+  .cp-pos { margin: 0; color: var(--muted); font-size: 0.9rem; }
+  .cp-name { margin: 2px 0 0; font-size: 1.25rem; }
+  .cp-note { margin: 8px 0 0; color: var(--muted); font-size: 0.85rem; }
+  .cp-empty { color: var(--muted); margin: 12px 0; }
+  /* The written reading is its own page. */
+  .view { position: fixed; inset: 0; z-index: 20; overflow: auto; background: var(--bg); }
+  .view .sheet-head { background: var(--bg); padding: 4px 8px 4px 16px; padding-top: max(4px, env(safe-area-inset-top)); border-bottom: 1px solid var(--line); }
+  .view-body { max-width: 720px; margin: 0 auto; padding: 16px; }
+  .rd-note { color: var(--muted); font-size: 0.85rem; margin: 0 0 10px; }
+  .rd-check { display: flex; gap: 10px; align-items: flex-start; font-size: 0.9rem; color: var(--muted); margin: 0 0 12px; min-height: var(--tap); }
+  .rd-check input { width: 22px; height: 22px; flex: none; margin-top: 1px; }
+  #readingOut { margin-top: 12px; line-height: 1.5; }
+  #readingOut:empty { display: none; }
+  #readingOut h3 { font-size: 1rem; margin: 14px 0 4px; color: var(--gold); }
+  #readingOut p { margin: 0 0 8px; }
+  #readingOut .rd-quiet { color: var(--muted); font-size: 0.9rem; }
+  #readingOut .rd-card { font-weight: 600; margin-top: 10px; color: var(--gold); }
+  #readingOut .rd-error { color: #ffd9df; background: #4a1f2a; border: 1px solid #a14a5c; padding: 8px 10px; border-radius: var(--radius); }
+  #readingOut summary { min-height: var(--tap); display: flex; align-items: center; cursor: pointer; }
+  .receipt { font-size: 0.85rem; color: var(--muted); word-break: break-all; margin: 8px 0 0; }
+  .fine { color: var(--muted); font-size: 0.8rem; margin: 16px 0 0; }
+
+  /* Tablet, sideways: the panels sit at the side, about 420px wide. */
+  @media (min-width: 900px) and (orientation: landscape) {
+    .sheet { left: auto; top: 0; width: 420px; max-height: none; border-radius: 18px 0 0 18px; border: 1px solid var(--line); border-right: 0; margin: 0; }
+    .layout { max-width: 1100px; padding-right: 440px; }
+    .stage { max-width: 640px; margin: 0 auto; }
+  }
+  /* Computer: the card panel stays open on the right. Space holds the deck and the
+     arrow keys move between cards. */
+  @media (min-width: 1200px) {
+    .layout { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 24px; max-width: 1180px; padding-right: 16px; }
+    .stage { max-width: none; width: 100%; }
+    .cardsheet { position: sticky; top: 64px; left: auto; right: auto; bottom: auto; width: auto; max-height: calc(100vh - 80px);
+      display: block !important; border: 1px solid var(--line); border-radius: 18px; box-shadow: none; z-index: 1; align-self: start; }
+    .cardsheet .close-btn { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) { .card, .deck, .cp-card { transition: none; } }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <h1>Intuitive Shuffle</h1>
+  <button type="button" class="icon-btn" id="settingsBtn" aria-label="Settings" aria-haspopup="dialog">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+  </button>
+</header>
+<main class="layout" id="layout">
+ <div class="stage">
+  <div class="banner" id="banner" role="alert"></div>
+
+  <button type="button" class="btn ask" id="askBtn" aria-haspopup="dialog">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M14 6l4 4"/></svg>
+    <span id="askText">Ask a question (optional)</span>
+  </button>
+  <p class="qshow" id="qShow" hidden></p>
+
+  <div class="seg" id="spreadPicker" role="group" aria-label="Spread">
+    <button type="button" data-spread="one" aria-pressed="false" aria-label="One card">One</button>
+    <button type="button" data-spread="three" aria-pressed="true" aria-label="Three cards">Three</button>
+    <button type="button" data-spread="celtic" aria-pressed="false" aria-label="Celtic Cross">Cross</button>
+    <button type="button" data-spread="yesno" aria-pressed="false" aria-label="Yes or No">Yes / No</button>
+  </div>
+  <p class="hint" id="spreadHint" hidden>Three piles. Each pile stops at an Ace or after 13 cards. An upright Ace is a yes, a reversed Ace is a no. Reversed cards are always on for this spread.</p>
+
+  <section class="spread three" id="spread" aria-label="Spread"></section>
+  <button type="button" class="btn" id="listBtn" hidden aria-expanded="false" aria-controls="listView">List view</button>
+  <ol class="listview" id="listView" hidden aria-label="Celtic Cross positions in order"></ol>
+  <section class="verdict" id="verdict" hidden aria-live="polite">
+    <p class="answer" id="answer"></p>
+    <p class="why" id="why"></p>
+  </section>
+
+  <section class="table" id="table" aria-label="Shuffling table">
+    <div class="deck" id="deck" role="button" tabindex="0" aria-label="Deck. Hold to shuffle, let go on the ding.">
+      <div class="back"></div><div class="back"></div><div class="back"></div><div class="back"></div><div class="back"></div>
+    </div>
+    <p class="status quiet" id="status" aria-live="polite"></p>
+  </section>
+
+  <div class="after" id="after">
+    <button type="button" class="btn primary" id="readBtn" hidden aria-haspopup="dialog">Written reading</button>
+    <button type="button" class="btn" id="turnAll" hidden>Turn all piles</button>
+    <button type="button" class="btn" id="again">New reading</button>
+    <button type="button" class="btn more" id="moreBtn" aria-label="More: receipt and copy" aria-haspopup="dialog">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
+    </button>
+  </div>
+ </div>
+
+  <!-- The card panel. On a phone it rises from the bottom; on a computer it stays open. -->
+  <section class="sheet cardsheet" id="cardSheet" hidden role="dialog" aria-modal="true" aria-labelledby="cpTitle">
+    <div class="sheet-head">
+      <h2 id="cpTitle">Card</h2>
+      <button type="button" class="icon-btn close-btn" data-close aria-label="Close">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <p class="cp-empty" id="cpEmpty">Turn a card over, then tap it to see it here.</p>
+    <div id="cpFilled" hidden>
+      <div class="cp-body">
+        <div class="cp-card" id="cpCard"></div>
+        <div>
+          <p class="cp-pos" id="cpPos"></p>
+          <p class="cp-name" id="cpName"></p>
+          <p class="cp-note">Waite's words for each card will show here once Dolores approves them.</p>
+        </div>
+      </div>
+      <div class="sheet-actions">
+        <button type="button" class="btn" id="cpLarge" aria-pressed="false">See card large</button>
+        <button type="button" class="btn primary" id="cpNext">Next card</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="sheet" id="settingsSheet" hidden role="dialog" aria-modal="true" aria-labelledby="setTitle">
+    <div class="sheet-head">
+      <h2 id="setTitle">Settings</h2>
+      <button type="button" class="icon-btn" data-close aria-label="Close">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <div class="setting"><label for="theme">Colors</label>
+      <select id="theme"><option value="auto" selected>Match my phone</option><option value="dark">Dark (teal night)</option><option value="light">Light (parchment)</option></select></div>
+    <div class="setting"><label for="reversals">Reversed cards</label>
+      <select id="reversals"><option value="off">Off</option><option value="on">On</option></select></div>
+    <div class="setting"><label for="speed">Shuffle speed</label>
+      <select id="speed"><option value="slow">Slow</option><option value="normal" selected>Normal</option><option value="fast">Fast</option></select></div>
+    <div class="setting"><label for="mode">How to shuffle</label>
+      <select id="mode"><option value="hold">Hold, let go on the ding</option><option value="tap">Tap to start, tap on the ding</option><option value="swipe">Swipe to shuffle, double-tap on the ding</option></select></div>
+    <div class="setting" id="motionRow"><span id="motionText">Let the deck feel your hand (motion)</span>
+      <button type="button" class="btn" id="motionBtn">Allow</button></div>
+    <p class="hint">Cards jump out rarely and at random. Movement, uneven taps on the table, a faster shuffle and a longer wait make a jumper more likely, but never certain. In swipe mode cards can only jump while you swipe, and faster or more uneven swipes raise the chance. Every card always has the same chance.</p>
+    <p class="fine">Prototype. The shuffle and your cards stay on this phone. Only if you tap “Get my reading” are your cards (and your question) sent to the Aeonic Arts server and to Claude, an AI service. Your question is saved only if you tick the box. No account, no cookies, no tracking.</p>
+  </section>
+
+  <section class="sheet" id="questionSheet" hidden role="dialog" aria-modal="true" aria-labelledby="qTitle">
+    <div class="sheet-head">
+      <h2 id="qTitle">Your question</h2>
+      <button type="button" class="icon-btn" data-close aria-label="Close">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <label class="q" for="question">Optional. It stays on this phone unless you ask for a written reading.</label>
+    <textarea id="question" maxlength="500" placeholder="What do I most need to understand about…"></textarea>
+    <div class="sheet-actions"><button type="button" class="btn primary" data-close>Done</button></div>
+  </section>
+
+  <section class="sheet" id="moreSheet" hidden role="dialog" aria-modal="true" aria-labelledby="moreTitle">
+    <div class="sheet-head">
+      <h2 id="moreTitle">Receipt</h2>
+      <button type="button" class="icon-btn" data-close aria-label="Close">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <p class="receipt" id="receipt"></p>
+    <p class="hint">The full receipt holds everything needed to replay this exact reading.</p>
+    <div class="sheet-actions"><button type="button" class="btn" id="copy">Copy full receipt</button></div>
+  </section>
+
+  <section class="view" id="readingView" hidden role="dialog" aria-modal="true" aria-labelledby="rvTitle">
+    <div class="sheet-head">
+      <h2 id="rvTitle">Written reading</h2>
+      <button type="button" class="btn" data-close>Back to the table</button>
+    </div>
+    <div class="view-body">
+      <section class="reading-box" id="readingBox" hidden aria-label="Written reading">
+        <p class="rd-note">A written reading sends your cards, and your question if you typed one, to the Aeonic Arts server and to Claude, an AI service, which writes it from Waite's own words. Nothing is sent unless you tap the button.</p>
+        <label class="rd-check" id="saveQRow" hidden><input type="checkbox" id="saveQ"> <span>Also save my question so my readings can be reviewed. I can delete it right after.</span></label>
+        <button type="button" class="btn primary" id="getReading">Get my reading</button>
+        <div id="readingOut" aria-live="polite"></div>
+      </section>
+    </div>
+  </section>
+  <div class="scrim" id="scrim" hidden></div>
+</main>
+
+<script src="deck.js"></script>
+<script src="engine.js"></script>
+<script>
+(function () {
+  'use strict';
+  const E = window.SpiritEngine;
+  const { CARDS, SPREADS } = window.SpiritDeck;
+  const $ = (id) => document.getElementById(id);
+
+  const els = {
+    deck: $('deck'), table: $('table'), status: $('status'), spread: $('spread'),
+    receipt: $('receipt'), after: $('after'), question: $('question'),
+    reversals: $('reversals'), speed: $('speed'), mode: $('mode'), banner: $('banner'),
+  };
+  const backs = Array.from(els.deck.querySelectorAll('.back'));
+
+  // ---- Colours: Match my phone / Dark / Light (nothing is saved) -------------
+  const phoneLight = matchMedia('(prefers-color-scheme: light)');
+  const themeSel = $('theme');
+  function applyTheme() {
+    const pick = themeSel.value === 'auto' ? (phoneLight.matches ? 'light' : 'dark') : themeSel.value;
+    document.documentElement.dataset.theme = pick;
+  }
+  themeSel.addEventListener('change', applyTheme);
+  phoneLight.addEventListener('change', applyTheme);
+  const SUIT_COLOR = { Wands: '--wands', Cups: '--cups', Swords: '--swords', Coins: '--coins' };
+
+  let spreadKey = 'three';
+  let state = 'idle'; // idle | starting | shuffling | finishing | done
+  let s = null;       // the current session
+  let releaseQueued = false; // let go before the session finished starting
+
+  const secureOk = !!(window.crypto && window.crypto.subtle && window.crypto.getRandomValues);
+  if (!secureOk) {
+    els.banner.textContent = 'This page needs a secure (https) connection to shuffle fairly. Open it from its https address.';
+    els.banner.classList.add('show');
+    els.deck.classList.add('disabled');
+  }
+
+  // ---- Status text --------------------------------------------------------
+  const isSwipe = () => els.mode.value === 'swipe';
+  function idleText() {
+    if (els.mode.value === 'hold') return 'Hold the deck. Let go when you feel the ding.';
+    if (isSwipe()) return 'Swipe across the deck to shuffle. Double-tap when you feel the ding.';
+    return 'Tap the deck to begin. Tap again when you feel the ding.';
+  }
+  function shufflingText() {
+    if (els.mode.value === 'hold') return 'Shuffling… let go on the ding.';
+    if (isSwipe()) {
+      const n = s && s.swipes ? s.swipes.length : 0;
+      return `Shuffling… ${n} swipe${n === 1 ? '' : 's'}. Double-tap on the ding.`;
+    }
+    return 'Shuffling… tap the deck on the ding.';
+  }
+  const DECK_LABEL = {
+    hold: 'Deck. Hold to shuffle, let go on the ding.',
+    tap: 'Deck. Tap to start shuffling, tap again on the ding.',
+    swipe: 'Deck. Swipe to shuffle, double-tap on the ding. Arrow keys swipe, Enter deals.',
+  };
+  function setStatus(text, quiet) {
+    els.status.textContent = text;
+    els.status.classList.toggle('quiet', !!quiet);
+  }
+
+  // ---- Spread slots -------------------------------------------------------
+  const isPiles = (key) => !!SPREADS[key].piles;
+  const PILE_STEP = 24; // px of each card left showing above the next one in a pile
+
+  function renderEmptySpread() {
+    els.spread.className = 'spread ' + spreadKey;
+    els.spread.innerHTML = '';
+    els.table.classList.remove('dealt');
+    $('layout').classList.toggle('celtic', spreadKey === 'celtic');
+    $('listBtn').hidden = spreadKey !== 'celtic';
+    renderList();
+    clearCardPanel();
+    $('verdict').hidden = true;
+    $('turnAll').hidden = true;
+    resetReading();
+    if (isPiles(spreadKey)) {
+      SPREADS[spreadKey].pileNames.forEach((name, p) => {
+        const col = document.createElement('div');
+        col.className = 'slot pile';
+        col.dataset.pile = p;
+        col.innerHTML = `<div class="label">${name}</div><div class="stack"><div class="holder empty"></div></div>`;
+        els.spread.appendChild(col);
+      });
+      return;
+    }
+    const positions = SPREADS[spreadKey].positions;
+    positions.forEach((name, i) => {
+      const slot = document.createElement('div');
+      slot.className = `slot c${i + 1}`;
+      slot.innerHTML = `<div class="label">${i + 1} · ${name}</div>` +
+        `<div class="holder" data-slot="${i}" title="${i + 1}. ${name}"></div>` +
+        (spreadKey === 'celtic' ? `<span class="num" aria-hidden="true">${i + 1}</span>` : '');
+      els.spread.appendChild(slot);
+    });
+  }
+  function holder(i) {
+    return els.spread.querySelector(`[data-slot="${i}"]`);
+  }
+
+  // Pile spreads: each card gets its own holder, overlapping the one before it.
+  function pileHolder(placed) {
+    const existing = holder(placed.position);
+    if (existing) return existing;
+    const stack = els.spread.querySelector(`.pile[data-pile="${placed.pile}"] .stack`);
+    const empty = stack.querySelector('.holder.empty');
+    if (empty) empty.remove();
+    const h = document.createElement('div');
+    h.className = 'holder';
+    h.dataset.slot = placed.position;
+    h.style.top = `${placed.index * PILE_STEP}px`;
+    h.style.zIndex = String(placed.index + 1);
+    if (SPREADS.yesno.piles.stopCards.includes(placed.card)) h.classList.add('ace');
+    stack.appendChild(h);
+    const w = stack.getBoundingClientRect().width || 100;
+    stack.style.height = `${placed.index * PILE_STEP + w * 12 / 7}px`;
+    return h;
+  }
+
+  function cardElement(placed, startFaceDown) {
+    const c = CARDS[placed.card];
+    const accent = c.suit ? `var(${SUIT_COLOR[c.suit]})` : 'var(--major)';
+    const el = document.createElement('div');
+    el.className = 'card' + (placed.reversed ? ' reversed' : '') + (startFaceDown ? ' face-down' : '');
+    el.style.setProperty('--accent', accent);
+    const top = c.arcana === 'major' ? c.numeral : c.suit;
+    const foot = [placed.reversed ? 'Reversed' : '', placed.source === 'jumper' ? 'Jumped' : ''].filter(Boolean).join(' · ');
+    const art = `img/cards/${String(c.id).padStart(2, '0')}.jpg`;
+    el.innerHTML = `<div class="front has-art"><div class="art" style="background-image:url('${art}')"></div><div class="top">${top}</div><div class="name">${c.name}</div><div class="foot">${foot}</div></div><div class="back"></div>`;
+    el.dataset.label = `${c.name}${placed.reversed ? ', reversed' : ''}${placed.source === 'jumper' ? ', jumped from the deck' : ''}`;
+    el.setAttribute('role', 'button');
+    el.tabIndex = 0;
+    const where = placed.pile != null
+      ? `pile ${placed.pile + 1}, card ${placed.index + 1}`
+      : `${placed.position + 1}, ${SPREADS[s ? s.spreadKey : spreadKey].positions[placed.position]}`;
+    el.dataset.where = where;
+    el.setAttribute('aria-label', startFaceDown
+      ? `Face-down card, ${where}. Double-tap to turn it over.`
+      : `${el.dataset.label}, ${where}`);
+    return el;
+  }
+
+  // Cards stay face down for the reading until the reader taps them.
+  function place(placed) {
+    const h = placed.pile != null ? pileHolder(placed) : holder(placed.position);
+    if (!h) return;
+    h.innerHTML = '';
+    h.appendChild(cardElement(placed, true));
+  }
+
+  // Turn a card over sideways (around its upright axis), so a reversed card stays reversed.
+  function turnOver(card) {
+    card.classList.remove('face-down');
+    card.setAttribute('aria-label', `${card.dataset.label}, ${card.dataset.where}`);
+    renderList();
+  }
+
+  // A jumper flies from the deck to its slot. Landing face up or down is animation only.
+  function animateJumper(placed) {
+    const from = els.deck.getBoundingClientRect();
+    const to = (placed.pile != null ? pileHolder(placed) : holder(placed.position)).getBoundingClientRect();
+    const flyer = document.createElement('div');
+    flyer.className = 'flyer back';
+    Object.assign(flyer.style, { left: from.left + 'px', top: from.top + 'px', width: from.width + 'px', height: from.height + 'px' });
+    flyer.style.transformOrigin = 'top left';
+    document.body.appendChild(flyer);
+    const dx = to.left - from.left, dy = to.top - from.top;
+    const sx = to.width / from.width, sy = to.height / from.height;
+    const side = (Math.random() < 0.5 ? -1 : 1) * 60; // cosmetic wobble only
+    const anim = flyer.animate([
+      { transform: 'translate(0,0) rotate(0deg) scale(1)' },
+      { transform: `translate(${dx * 0.4 + side}px, ${dy * 0.4 - 90}px) rotate(${side * 3}deg) scale(1.05)`, offset: 0.45 },
+      { transform: `translate(${dx}px, ${dy}px) rotate(0deg) scale(${sx}, ${sy})` },
+    ], { duration: 900, easing: 'cubic-bezier(.3,.7,.3,1)' });
+    anim.onfinish = () => { flyer.remove(); place(placed); };
+  }
+
+  // ---- Motion and taps (inputs to the seed and the jumper chance) ----------
+  let peakShake = 0;
+  function onMotion(e) {
+    let m = null;
+    const a = e.acceleration;
+    if (a && a.x != null) m = Math.hypot(a.x, a.y, a.z);
+    else if (e.accelerationIncludingGravity && e.accelerationIncludingGravity.x != null) {
+      const g = e.accelerationIncludingGravity;
+      m = Math.abs(Math.hypot(g.x, g.y, g.z) - 9.81);
+    }
+    if (m != null && m > peakShake) peakShake = m;
+  }
+  const motionBtn = $('motionBtn');
+  const motionText = $('motionText');
+  if (typeof DeviceMotionEvent === 'undefined') {
+    $('motionRow').style.display = 'none';
+  } else if (typeof DeviceMotionEvent.requestPermission === 'function') {
+    motionBtn.addEventListener('click', async () => {
+      try {
+        const res = await DeviceMotionEvent.requestPermission();
+        if (res === 'granted') {
+          window.addEventListener('devicemotion', onMotion);
+          motionText.textContent = 'Motion is on';
+          motionBtn.remove();
+        } else motionText.textContent = 'Motion was not allowed';
+      } catch (err) { motionText.textContent = 'Motion unavailable here'; }
+    });
+  } else {
+    window.addEventListener('devicemotion', onMotion);
+    motionText.textContent = 'Motion is on (if this device has a sensor)';
+    motionBtn.remove();
+  }
+
+  // ---- Shuffle lifecycle ---------------------------------------------------
+  async function start() {
+    if (state !== 'idle' && state !== 'done') return;
+    if (!secureOk) return;
+    state = 'starting';
+    releaseQueued = false;
+    clearSaved(); // a new shuffle replaces the saved reading
+    renderEmptySpread();
+    els.after.classList.remove('show');
+    els.receipt.textContent = '';
+    const secure = E.secureRandomBytes(32);
+    const question = els.question.value.trim();
+    const sessionSeed = await E.makeSessionSeed(secure, question);
+    s = {
+      secure, question, sessionSeed, spreadKey,
+      mode: els.mode.value,
+      reversals: SPREADS[spreadKey].reversals === 'always' || els.reversals.value === 'on',
+      speed: els.speed.value,
+      startPerf: performance.now(),
+      taps: [], motion: [], swipes: [], shakeEma: 0,
+    };
+    els.mode.disabled = true;
+    s.reading = isPiles(spreadKey)
+      ? E.createReading({ piles: SPREADS[spreadKey].piles, sessionRng: E.createRng(sessionSeed), reversals: s.reversals })
+      : E.createReading({
+        spreadSize: SPREADS[spreadKey].positions.length,
+        sessionRng: E.createRng(sessionSeed), reversals: s.reversals,
+      });
+    state = 'shuffling';
+    els.deck.style.cursor = 'grabbing';
+    setStatus(shufflingText());
+    // Swipe mode has no clock: each swipe is one shuffle pass with its own jumper roll.
+    if (s.mode !== 'swipe') {
+      s.timer = setInterval(tick, E.DIALS.tickSec * 1000);
+      requestAnimationFrame(wobble);
+    }
+    if (releaseQueued) finish('ding');
+  }
+
+  function glow(activity) {
+    const rgb = getComputedStyle(document.documentElement).getPropertyValue('--glow-rgb').trim();
+    els.deck.style.boxShadow = `0 0 ${8 + activity * 28}px rgba(${rgb},${0.15 + activity * 0.45})`;
+  }
+
+  // A card jumps out of the deck into the next empty position.
+  function jump() {
+    const placed = s.reading.addJumper(Math.round(elapsedSec() * 1000));
+    if (!placed) return;
+    animateJumper(placed);
+    setStatus('A card jumped!');
+    setTimeout(() => { if (state === 'shuffling') setStatus(shufflingText()); }, 1400);
+    if (s.reading.isFull()) finish('full');
+  }
+
+  function elapsedSec() {
+    return (performance.now() - s.startPerf) / 1000;
+  }
+
+  function tick() {
+    if (state !== 'shuffling') return;
+    const now = elapsedSec();
+    s.shakeEma = 0.7 * s.shakeEma + 0.3 * peakShake;
+    peakShake = 0;
+    if (s.motion.length < 600) s.motion.push(Math.round(s.shakeEma * 10) / 10);
+    s.activity = E.computeActivity({ shake: s.shakeEma, tapTimesSec: s.taps, nowSec: now, speed: s.speed, holdSec: now });
+    glow(s.activity);
+    if (E.shouldJump(s.activity, E.DIALS.tickSec, E.secureUnitFloat())) jump();
+  }
+
+  // Cosmetic only: the on-screen riffle never decides a card.
+  function wobble() {
+    if (state !== 'shuffling') {
+      backs.forEach((b) => { b.style.transform = ''; });
+      return;
+    }
+    const amp = 3 + (s.activity || 0) * 10 + (s.speed === 'fast' ? 4 : s.speed === 'slow' ? -1 : 0);
+    backs.forEach((b, i) => {
+      if (i === 0) return;
+      const x = (Math.random() - 0.5) * amp, y = (Math.random() - 0.5) * amp * 0.6, r = (Math.random() - 0.5) * amp * 0.8;
+      b.style.transform = `translate(${x}px, ${y}px) rotate(${r}deg)`;
+    });
+    setTimeout(() => requestAnimationFrame(wobble), s.speed === 'fast' ? 40 : s.speed === 'slow' ? 140 : 80);
+  }
+
+  async function finish(reason) {
+    if (state === 'starting') { releaseQueued = true; return; }
+    if (state !== 'shuffling') return;
+    state = 'finishing';
+    clearInterval(s.timer);
+    els.deck.style.cursor = '';
+    els.deck.style.boxShadow = '';
+    els.mode.disabled = false;
+    const holdMs = Math.round(performance.now() - s.startPerf);
+
+    if (reason === 'ding' && s.mode !== 'swipe' && holdMs < 400 && s.reading.jumpers.length === 0) {
+      state = 'idle';
+      renderEmptySpread();
+      setStatus('Hold a little longer, then let go when you feel the ding.', true);
+      return;
+    }
+
+    const trace = { taps: s.taps.map((t) => Math.round(t * 1000)), motion: s.motion };
+    if (s.mode === 'swipe') trace.swipes = s.swipes;
+    const ding = { dingAt: Date.now(), holdMs, trace };
+    const dealSeed = await E.makeDealSeed(s.sessionSeed, ding);
+    const spread = s.reading.deal(E.createRng(dealSeed));
+    const piles = isPiles(s.spreadKey);
+    const step = piles ? 45 : 180;
+    spread.forEach((p, i) => {
+      if (p.source === 'dealt') setTimeout(() => place(p), 150 + i * step);
+    });
+    if (navigator.vibrate) navigator.vibrate(25);
+    els.table.classList.add('dealt');
+    setStatus((reason === 'full' ? 'The cards placed themselves.' : 'Ding.') +
+      (piles ? ' Tap a pile to turn its cards over.' : ' Tap a card to turn it over.'));
+    if (piles) {
+      s.turned = new Set();
+      s.score = E.scoreYesNo(s.reading.piles(), SPREADS[s.spreadKey].piles.stopCards);
+      setTimeout(() => { $('turnAll').hidden = false; }, 150 + spread.length * step);
+    }
+
+    const jumped = s.reading.jumpers.length;
+    const effort = s.mode === 'swipe'
+      ? `${s.swipes.length} swipe${s.swipes.length === 1 ? '' : 's'}`
+      : `held ${(holdMs / 1000).toFixed(1)} s`;
+    els.receipt.textContent = `Receipt ${E.toHex(dealSeed).slice(0, 12)} · ${effort} · ` +
+      `${jumped} jumper${jumped === 1 ? '' : 's'}`;
+    s.fullReceipt = {
+      version: 1, mode: s.mode, spread: s.spreadKey, reversals: s.reversals, question: s.question,
+      secureBytes: E.toHex(s.secure), jumperCount: jumped, ding,
+      cards: spread.map((p) => Object.assign({ position: p.position + 1, card: CARDS[p.card].name, reversed: p.reversed, source: p.source },
+        p.pile != null ? { pile: p.pile + 1, cardInPile: p.index + 1 } : {})),
+      answer: s.score ? s.score.answer : undefined,
+      dealSeed: E.toHex(dealSeed),
+    };
+    // Position order, as the reading server expects.
+    s.dealt = spread.slice().sort((a, b) => a.position - b.position).map((p) => ({ card: p.card, reversed: Boolean(p.reversed) }));
+    if (!piles) { $('saveQRow').hidden = !s.question; readingBox.hidden = false; $('readBtn').hidden = false; }
+    els.after.classList.add('show');
+    state = 'done';
+    s.receiptText = els.receipt.textContent;
+    saveReading();
+  }
+
+  // ---- Input wiring --------------------------------------------------------
+  let holdPointer = null;
+  els.deck.addEventListener('pointerdown', (e) => {
+    if (state === 'shuffling' && !isSwipe() && e.pointerId !== holdPointer) { recordTap(); }
+    if (els.mode.value !== 'hold' || (state !== 'idle' && state !== 'done')) return;
+    holdPointer = e.pointerId;
+    els.deck.setPointerCapture(e.pointerId);
+    e.preventDefault();
+    start();
+  });
+  const release = (e) => {
+    if (els.mode.value !== 'hold' || e.pointerId !== holdPointer) return;
+    holdPointer = null;
+    finish('ding');
+  };
+  els.deck.addEventListener('pointerup', release);
+  els.deck.addEventListener('pointercancel', release);
+  els.deck.addEventListener('click', () => {
+    if (els.mode.value !== 'tap') return;
+    if (state === 'idle' || state === 'done') start();
+    else finish('ding');
+  });
+  const ARROW_SWIPES = {
+    ArrowLeft: ['horizontal', 'left'], ArrowRight: ['horizontal', 'right'],
+    ArrowUp: ['vertical', 'up'], ArrowDown: ['vertical', 'down'],
+  };
+  els.deck.addEventListener('keydown', (e) => {
+    if (isSwipe() && ARROW_SWIPES[e.key]) {
+      e.preventDefault();
+      const [kind, dir] = ARROW_SWIPES[e.key];
+      onSwipe({ kind, dir, lengthPx: 200, durationMs: 250, speed: 800 });
+      return;
+    }
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    if (e.key === ' ' && els.mode.value === 'hold') return; // Space holds the deck
+    e.preventDefault();
+    if (isSwipe()) { swipeDing(); return; }
+    if (state === 'idle' || state === 'done') start(); else finish('ding');
+  });
+  // Taps on the table (outside the deck) while shuffling count toward the jumper chance.
+  els.table.addEventListener('pointerdown', (e) => {
+    if (state === 'shuffling' && !isSwipe() && !els.deck.contains(e.target)) recordTap();
+  });
+
+  // ---- Swipe mode ------------------------------------------------------------
+  // Each swipe is one shuffle pass: it plays a matching animation, joins the seed
+  // trace, and gets one small jumper roll. A double tap is the ding.
+  let stroke = null;
+  let lastTap = null;
+  let hintTimer = null;
+  let deckAnims = [];
+
+  els.table.addEventListener('pointerdown', (e) => {
+    if (!isSwipe() || !secureOk || state === 'finishing') return;
+    e.preventDefault();
+    els.table.setPointerCapture(e.pointerId);
+    stroke = { id: e.pointerId, points: [{ x: e.clientX, y: e.clientY, t: performance.now() }] };
+  });
+  els.table.addEventListener('pointermove', (e) => {
+    if (!stroke || e.pointerId !== stroke.id || stroke.points.length > 2000) return;
+    const list = e.getCoalescedEvents ? e.getCoalescedEvents() : [];
+    (list.length ? list : [e]).forEach((p) => stroke.points.push({ x: p.clientX, y: p.clientY, t: performance.now() }));
+  });
+  const endStroke = (e) => {
+    if (!stroke || e.pointerId !== stroke.id) return;
+    const points = stroke.points;
+    stroke = null;
+    if (e.type === 'pointercancel') return;
+    points.push({ x: e.clientX, y: e.clientY, t: performance.now() });
+    const shape = E.classifyStroke(points);
+    if (shape.kind === 'tap') onSwipeTap(points[0]); else onSwipe(shape);
+  };
+  els.table.addEventListener('pointerup', endStroke);
+  els.table.addEventListener('pointercancel', endStroke);
+  els.table.addEventListener('dblclick', (e) => e.preventDefault());
+
+  function onSwipeTap(p) {
+    const now = performance.now();
+    clearTimeout(hintTimer);
+    if (lastTap && now - lastTap.t < 350 && Math.hypot(p.x - lastTap.x, p.y - lastTap.y) < 40) {
+      lastTap = null;
+      swipeDing();
+      return;
+    }
+    lastTap = { t: now, x: p.x, y: p.y };
+    hintTimer = setTimeout(() => {
+      setStatus(state === 'shuffling' ? 'Double-tap the deck to deal.' : 'Swipe across the deck to shuffle.', true);
+    }, 380);
+  }
+
+  function swipeDing() {
+    if (state === 'shuffling' && s.swipes.length) finish('ding');
+    else if (state !== 'finishing') setStatus('Swipe across the deck to shuffle first.', true);
+  }
+
+  async function onSwipe(shape) {
+    if (state === 'starting' || state === 'finishing') return;
+    if (state === 'idle' || state === 'done') await start();
+    if (state !== 'shuffling') return;
+    clearTimeout(hintTimer);
+    playSwipeAnimation(shape.kind, shape.dir);
+    s.shakeEma = 0.5 * s.shakeEma + 0.5 * peakShake;
+    peakShake = 0;
+    s.swipes.push({
+      kind: shape.kind, dir: shape.dir, atMs: Math.round(elapsedSec() * 1000),
+      lengthPx: shape.lengthPx, durationMs: shape.durationMs, speed: shape.speed,
+    });
+    s.activity = E.swipeActivity({ speeds: s.swipes.map((w) => w.speed), shake: s.shakeEma });
+    glow(s.activity);
+    setStatus(shufflingText());
+    if (E.secureUnitFloat() < E.swipeJumpChance(s.activity)) jump();
+  }
+
+  // Cosmetic only: these animations never decide a card.
+  function playSwipeAnimation(kind, dir) {
+    deckAnims.forEach((a) => a.cancel());
+    deckAnims = [];
+    els.deck.dataset.lastSwipe = `${kind}:${dir}`;
+    const k = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches ? 0.4 : 1;
+    const P = 'perspective(500px)';
+    backs.slice(1).forEach((b, i) => { // the bottom card stays put
+      let frames;
+      let duration = 460 * k;
+      let delay = i * 55 * k;
+      if (kind === 'horizontal') {
+        // Packets pushed across and stuffed back in.
+        const sgn = dir === 'right' ? 1 : -1;
+        frames = [
+          { transform: `${P} translate(0px, 0px) rotate(0deg) rotateX(0deg)` },
+          { transform: `${P} translate(${sgn * (55 + i * 8)}px, ${-3 - i}px) rotate(${sgn * 5}deg) rotateX(0deg)`, offset: 0.45 },
+          { transform: `${P} translate(0px, 0px) rotate(0deg) rotateX(0deg)` },
+        ];
+      } else if (kind === 'circular') {
+        // The wash: cards swirl around the table.
+        const sgn = dir === 'cw' ? 1 : -1;
+        const r = 14 + i * 3;
+        frames = [0, 1, 2, 3, 4].map((j) => {
+          if (j === 0 || j === 4) return { transform: `${P} translate(0px, 0px) rotate(0deg) rotateX(0deg)` };
+          const a = ((i * 70 + sgn * j * 90) * Math.PI) / 180;
+          return { transform: `${P} translate(${(r * Math.cos(a)).toFixed(1)}px, ${(r * Math.sin(a)).toFixed(1)}px) rotate(${sgn * j * 9}deg) rotateX(0deg)` };
+        });
+        duration = 560 * k;
+      } else {
+        // Riffle: two halves lift (flip up or down) and cascade back together.
+        const v = dir === 'up' ? -1 : 1;
+        const side = i % 2 ? 1 : -1;
+        frames = [
+          { transform: `${P} translate(0px, 0px) rotate(0deg) rotateX(0deg)` },
+          { transform: `${P} translate(${side * 28}px, ${v * 16}px) rotate(${side * 8}deg) rotateX(${-v * 55}deg)`, offset: 0.4 },
+          { transform: `${P} translate(${side * 6}px, ${v * 4}px) rotate(${side * 2}deg) rotateX(${-v * 15}deg)`, offset: 0.75 },
+          { transform: `${P} translate(0px, 0px) rotate(0deg) rotateX(0deg)` },
+        ];
+        duration = 520 * k;
+        delay = (side < 0 ? i : 3 - i) * 45 * k;
+      }
+      deckAnims.push(b.animate(frames, { duration, delay, easing: 'ease-in-out' }));
+    });
+  }
+
+  // ---- Panels: only one open at a time; each behaves as a dialog ---------------
+  // Focus moves in, the Close button is at the top, Back (the phone's back gesture) or
+  // Escape closes it, and focus returns to what opened it. On a computer the card panel
+  // stays open on the right instead.
+  const docked = matchMedia('(min-width: 1200px)');
+  const scrim = $('scrim');
+  let openSheet = null;
+  let returnTo = null;
+  let pushedHistory = false;
+  const isDockedCard = (el) => el === $('cardSheet') && docked.matches;
+  function openPanel(el, opener) {
+    if (openSheet && openSheet !== el) closePanel({ keepHistory: true, keepFocus: true });
+    if (!openSheet) returnTo = opener || document.activeElement;
+    openSheet = el;
+    el.hidden = false;
+    if (isDockedCard(el)) { openSheet = null; return; }
+    scrim.hidden = false;
+    if (!pushedHistory) { history.pushState({ shuffleSheet: true }, ''); pushedHistory = true; }
+    const first = el.querySelector('[data-close]');
+    if (first) first.focus();
+  }
+  function closePanel(opts) {
+    const o = opts || {};
+    if (!openSheet) return;
+    const el = openSheet;
+    openSheet = null;
+    if (!isDockedCard(el)) el.hidden = true;
+    scrim.hidden = true;
+    if (!o.keepHistory && pushedHistory) {
+      pushedHistory = false;
+      if (!o.fromBack) history.back();
+    }
+    if (!o.keepFocus && returnTo && document.contains(returnTo)) returnTo.focus();
+  }
+  window.addEventListener('popstate', () => {
+    if (!pushedHistory) return;
+    pushedHistory = false;
+    closePanel({ fromBack: true });
+  });
+  scrim.addEventListener('click', () => closePanel());
+  document.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', () => {
+    if (isDockedCard(b.closest('.sheet'))) { clearCardPanel(); return; }
+    closePanel();
+  }));
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && openSheet) { e.preventDefault(); closePanel(); return; }
+    if (e.key !== 'Tab' || !openSheet) return; // keep Tab inside the open panel
+    const f = Array.from(openSheet.querySelectorAll('button, select, textarea, input, summary, [tabindex="0"]'))
+      .filter((n) => !n.disabled && n.offsetParent !== null);
+    if (!f.length) return;
+    const first = f[0], last = f[f.length - 1];
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  });
+  docked.addEventListener('change', () => {
+    const cs = $('cardSheet');
+    if (docked.matches) { if (openSheet === cs) closePanel({ keepFocus: true }); cs.hidden = false; }
+    else if (openSheet !== cs) cs.hidden = true;
+  });
+  if (docked.matches) $('cardSheet').hidden = false;
+
+  $('settingsBtn').addEventListener('click', (e) => openPanel($('settingsSheet'), e.currentTarget));
+  $('askBtn').addEventListener('click', (e) => {
+    openPanel($('questionSheet'), e.currentTarget);
+    els.question.focus();
+  });
+  $('moreBtn').addEventListener('click', (e) => openPanel($('moreSheet'), e.currentTarget));
+  $('readBtn').addEventListener('click', (e) => openPanel($('readingView'), e.currentTarget));
+  // Once typed, the question shows in full on the table.
+  function showQuestion() {
+    const q = els.question.value.trim();
+    $('qShow').textContent = q;
+    $('qShow').hidden = !q;
+    $('askText').textContent = q ? 'Change the question' : 'Ask a question (optional)';
+  }
+  els.question.addEventListener('input', showQuestion);
+
+  // ---- The card panel: position and card name (Waite's words once approved) ------
+  let panelSlot = null;
+  function clearCardPanel() {
+    panelSlot = null;
+    $('cpFilled').hidden = true;
+    $('cpEmpty').hidden = false;
+    $('cpTitle').textContent = 'Card';
+    $('cardSheet').classList.remove('large');
+    $('cpLarge').setAttribute('aria-pressed', 'false');
+    $('cpLarge').textContent = 'See card large';
+    if (openSheet === $('cardSheet')) closePanel({ keepFocus: true });
+  }
+  function showCard(i) {
+    const h = holder(i);
+    const card = h && h.querySelector('.card');
+    if (!card) return;
+    const key = s ? s.spreadKey : spreadKey;
+    const p = s && s.reading.positions[i];
+    const where = isPiles(key)
+      ? `${SPREADS[key].pileNames[p.pile]}, card ${p.index + 1}`
+      : `${i + 1} · ${SPREADS[key].positions[i]}`;
+    panelSlot = i;
+    const clone = card.cloneNode(true);
+    clone.classList.remove('face-down');
+    clone.removeAttribute('role');
+    clone.removeAttribute('tabindex');
+    clone.setAttribute('aria-hidden', 'true');
+    $('cpCard').replaceChildren(clone);
+    $('cpTitle').textContent = where;
+    $('cpPos').textContent = where;
+    $('cpName').textContent = card.dataset.label.replace(/^./, (x) => x.toUpperCase());
+    $('cpEmpty').hidden = true;
+    $('cpFilled').hidden = false;
+    const total = s.reading.positions.length;
+    $('cpNext').hidden = total < 2;
+    openPanel($('cardSheet'), card);
+    if (docked.matches || !openSheet) return;
+    $('cpNext').focus();
+  }
+  $('cpLarge').addEventListener('click', () => {
+    const on = !$('cardSheet').classList.contains('large');
+    $('cardSheet').classList.toggle('large', on);
+    $('cpLarge').setAttribute('aria-pressed', String(on));
+    $('cpLarge').textContent = on ? 'See card small' : 'See card large';
+  });
+  // Next card: the next position in order. A face-down card is turned over first.
+  $('cpNext').addEventListener('click', () => {
+    if (!s || panelSlot == null) return;
+    const total = s.reading.positions.length;
+    const i = (panelSlot + 1) % total;
+    const card = holder(i) && holder(i).querySelector('.card');
+    if (!card) return;
+    returnTo = card;
+    if (card.classList.contains('face-down')) {
+      if (isPiles(s.spreadKey)) turnPile(s.reading.positions[i].pile);
+      else { turnOver(card); saveReading(); }
+    }
+    showCard(i);
+  });
+
+  // ---- Celtic Cross list view: the ten positions in order, with names --------------
+  function renderList() {
+    const list = $('listView');
+    list.replaceChildren();
+    if (spreadKey !== 'celtic') { list.hidden = true; $('listBtn').setAttribute('aria-expanded', 'false'); return; }
+    SPREADS.celtic.positions.forEach((name, i) => {
+      const h = holder(i);
+      const card = h && h.querySelector('.card');
+      const li = document.createElement('li');
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'btn';
+      const n = document.createElement('span');
+      n.className = 'ln';
+      n.textContent = String(i + 1);
+      const t = document.createElement('span');
+      t.textContent = !card ? `${name}: not dealt yet`
+        : card.classList.contains('face-down') ? `${name}: face down, tap to turn over`
+        : `${name}: ${card.dataset.label}`;
+      b.append(n, t);
+      b.disabled = !card;
+      b.addEventListener('click', () => { if (card) onCardTap(card); });
+      li.appendChild(b);
+      list.appendChild(li);
+    });
+  }
+  $('listBtn').addEventListener('click', () => {
+    const show = $('listView').hidden;
+    renderList();
+    $('listView').hidden = !show;
+    $('listBtn').setAttribute('aria-expanded', String(show));
+    $('listBtn').textContent = show ? 'Hide list' : 'List view';
+  });
+
+  // ---- Tap a card: turn it over, or open the card panel ---------------------
+  function onCardTap(target) {
+    const h = target.closest('.holder');
+    const card = h && h.querySelector('.card');
+    if (!card) return;
+    const i = Number(h.dataset.slot);
+    const key = s ? s.spreadKey : spreadKey;
+    if (card.classList.contains('face-down')) {
+      if (state !== 'done') setStatus('Cards turn over after the ding.', true);
+      else if (isPiles(key)) turnPile(s.reading.positions[i].pile);
+      else { turnOver(card); saveReading(); }
+      return;
+    }
+    showCard(i);
+  }
+  // Yes / No: turn a pile's cards over one by one, in the order they were laid.
+  function turnPile(p) {
+    if (!s || !s.turned || s.turned.has(p)) return;
+    s.turned.add(p);
+    saveReading();
+    const cards = s.reading.piles()[p];
+    cards.forEach((placed, k) => setTimeout(() => {
+      const c = holder(placed.position) && holder(placed.position).querySelector('.card');
+      if (c) turnOver(c);
+      s.shown = (s.shown || 0) + 1;
+      if (s.shown === s.reading.positions.length) setTimeout(showVerdict, 500);
+    }, k * 300));
+  }
+  function showVerdict() {
+    const sc = s.score;
+    const names = SPREADS[s.spreadKey].pileNames;
+    const piles = s.reading.piles();
+    const parts = sc.votes.map((v, p) => {
+      const last = piles[p][piles[p].length - 1];
+      if (v === 'blank') return `${names[p]}: no Ace`;
+      return `${names[p]}: ${CARDS[last.card].name}${v === 'down' ? ' reversed (no)' : ' upright (yes)'}`;
+    });
+    $('answer').textContent = sc.answer;
+    $('why').textContent = parts.join(' · ') +
+      (sc.key === 'unclear' ? '. Read the other cards in the piles as a story.' : '.');
+    $('verdict').hidden = false;
+    $('turnAll').hidden = true;
+  }
+  $('turnAll').addEventListener('click', () => {
+    if (!s || !s.turned) return;
+    SPREADS[s.spreadKey].pileNames.forEach((_, p) => turnPile(p));
+  });
+
+  els.spread.addEventListener('click', (e) => onCardTap(e.target));
+  els.spread.addEventListener('keydown', (e) => {
+    if (!e.target.classList.contains('card')) return;
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      onCardTap(e.target);
+      return;
+    }
+    // Arrow keys move between cards, in position order.
+    const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+    if (!step) return;
+    e.preventDefault();
+    const cards = Array.from(els.spread.querySelectorAll('.holder .card'))
+      .sort((x, y) => Number(x.closest('.holder').dataset.slot) - Number(y.closest('.holder').dataset.slot));
+    const k = cards.indexOf(e.target);
+    const next = cards[(k + step + cards.length) % cards.length];
+    if (next) next.focus();
+  });
+  // Space holds the deck (hold mode, with a keyboard): press to shuffle, let go on the ding.
+  let spaceHeld = false;
+  const typingOrButton = (t) => t !== els.deck && t.closest &&
+    t.closest('input, textarea, select, button, a, summary, [role="button"], [role="dialog"]');
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== ' ' || e.repeat || els.mode.value !== 'hold' || openSheet || typingOrButton(e.target)) return;
+    e.preventDefault();
+    if (state === 'idle' || state === 'done') { spaceHeld = true; start(); }
+  });
+  document.addEventListener('keyup', (e) => {
+    if (e.key !== ' ' || !spaceHeld) return;
+    spaceHeld = false;
+    e.preventDefault();
+    finish('ding');
+  });
+  function recordTap() {
+    s.taps.push(elapsedSec());
+    if (s.taps.length > 50) s.taps.shift();
+  }
+  els.table.addEventListener('contextmenu', (e) => e.preventDefault());
+
+  $('spreadPicker').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-spread]');
+    if (!b || state === 'shuffling' || state === 'starting' || state === 'finishing') return;
+    clearSaved();
+    selectSpread(b.dataset.spread);
+    state = 'idle';
+    renderEmptySpread();
+    els.after.classList.remove('show');
+    els.receipt.textContent = '';
+    setStatus(idleText(), true);
+  });
+  els.mode.addEventListener('change', () => {
+    els.deck.setAttribute('aria-label', DECK_LABEL[els.mode.value]);
+    if (state === 'idle' || state === 'done') setStatus(idleText(), true);
+  });
+  $('again').addEventListener('click', () => {
+    clearSaved(); // the reader asked for a fresh start
+    state = 'idle';
+    renderEmptySpread();
+    els.after.classList.remove('show');
+    els.receipt.textContent = '';
+    setStatus(idleText(), true);
+  });
+  $('copy').addEventListener('click', async () => {
+    if (!s || !s.fullReceipt) return;
+    try {
+      await navigator.clipboard.writeText(JSON.stringify(s.fullReceipt, null, 2));
+      $('copy').textContent = 'Copied';
+      setTimeout(() => { $('copy').textContent = 'Copy full receipt'; }, 1500);
+    } catch (err) { $('copy').textContent = 'Copy not allowed here'; }
+  });
+
+  // ---- Written reading (optional): sends the cards to the reading server ---------
+  const READING_URL = 'https://us-central1-cogent-spirit-498920-j3.cloudfunctions.net';
+  const readingBox = $('readingBox');
+  const readingOut = $('readingOut');
+  let readingToken = 0; // a newer reading or shuffle cancels an older answer
+  let readingBusy = false;
+  const node = (tag, text, cls) => {
+    const n = document.createElement(tag);
+    if (text != null) n.textContent = text; // text only, never markup
+    if (cls) n.className = cls;
+    return n;
+  };
+  function resetReading() {
+    readingToken += 1;
+    readingBusy = false;
+    readingBox.hidden = true;
+    $('readBtn').hidden = true;
+    readingOut.textContent = '';
+    $('saveQ').checked = false;
+    $('getReading').disabled = false;
+  }
+  const cardTitle = (p) => `${p.position}. ${p.positionName}: ${p.card}${p.orientation === 'reversed' ? ' (reversed)' : ''}`;
+  function renderReading(r) {
+    readingOut.textContent = '';
+    if (r.notice) readingOut.appendChild(node('p', r.notice, 'rd-quiet'));
+    if (r.reading) {
+      readingOut.appendChild(node('p', r.reading.intro));
+      r.reading.cards.forEach((c, i) => {
+        readingOut.appendChild(node('h3', cardTitle(r.passages[i])));
+        readingOut.appendChild(node('p', c.text));
+      });
+      readingOut.appendChild(node('h3', 'Together'));
+      readingOut.appendChild(node('p', r.reading.summary));
+    }
+    const d = document.createElement('details');
+    d.open = !r.reading;
+    d.appendChild(node('summary', "Waite's own words for these cards (The Pictorial Key to the Tarot, 1910)"));
+    r.passages.forEach((p) => {
+      d.appendChild(node('p', cardTitle(p), 'rd-card'));
+      d.appendChild(node('p', p.text || (p.noReversedMeaning ? 'Waite gives no reversed meaning for this card.' : 'No text.')));
+    });
+    (r.recurrences || []).forEach((x) => {
+      d.appendChild(node('p', `${x.count} ${x.rank}s ${x.orientation}`, 'rd-card'));
+      d.appendChild(node('p', x.meaning ? x.meaning.text : ''));
+    });
+    readingOut.appendChild(d);
+    if (r.saved) {
+      const row = node('p', 'Your question was saved for review. ', 'rd-quiet');
+      const del = node('button', 'Delete my saved question', 'btn');
+      del.type = 'button';
+      del.addEventListener('click', async () => {
+        del.disabled = true;
+        try {
+          const res = await fetch(`${READING_URL}/deleteReading`, {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ id: r.saved.id, token: r.saved.deleteToken }),
+          });
+          const out = await res.json();
+          row.textContent = out.deleted ? 'Your saved question was deleted.' : 'It could not be deleted. Please try again.';
+          if (!out.deleted) { del.disabled = false; row.appendChild(del); }
+        } catch (err) { del.disabled = false; row.textContent = 'Could not reach the service. Please try again. '; row.appendChild(del); }
+      });
+      row.appendChild(del);
+      readingOut.appendChild(row);
+    }
+  }
+  $('getReading').addEventListener('click', async () => {
+    if (!s || !s.dealt || readingBusy) return;
+    const mine = ++readingToken;
+    readingBusy = true;
+    $('getReading').disabled = true;
+    readingOut.textContent = '';
+    readingOut.appendChild(node('p', 'Writing your reading. This can take up to a minute.', 'rd-quiet'));
+    const body = {
+      spread: s.spreadKey,
+      cards: s.dealt,
+      question: s.question,
+      consent: $('saveQ').checked && Boolean(s.question),
+    };
+    const ctl = new AbortController();
+    const timer = setTimeout(() => ctl.abort(), 70000);
+    try {
+      const res = await fetch(`${READING_URL}/reading`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: ctl.signal,
+      });
+      const data = await res.json().catch(() => null);
+      if (mine !== readingToken) return;
+      if (!res.ok || !data) throw new Error((data && data.error) || 'The reading service had a problem. Please try again.');
+      renderReading(data);
+    } catch (err) {
+      if (mine !== readingToken) return;
+      readingOut.textContent = '';
+      readingOut.appendChild(node('p', err.name === 'AbortError' ? 'The reading took too long. Please try again.' : (err.message || 'Could not reach the reading service.'), 'rd-error'));
+    } finally {
+      clearTimeout(timer);
+      if (mine === readingToken) { readingBusy = false; $('getReading').disabled = false; }
+    }
+  });
+
+  // ---- Keep the reading through a refresh -----------------------------------
+  // After the deal, the cards, their positions, reversals and which ones are turned
+  // over are kept in this browser's own storage (localStorage). Nothing is sent
+  // anywhere. A refresh, or a sign-in page that reloads this one, brings the same
+  // reading back with the same cards still face down. "New reading", a new shuffle
+  // or another spread throws the saved reading away.
+  const SAVE_KEY = 'intuitiveShuffle.reading.v1';
+  function selectSpread(key) {
+    spreadKey = key;
+    $('spreadHint').hidden = !isPiles(key);
+    document.querySelectorAll('#spreadPicker button').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.spread === key)));
+  }
+  function clearSaved() {
+    try { localStorage.removeItem(SAVE_KEY); } catch (err) { /* storage blocked: nothing to clear */ }
+  }
+  function saveReading() {
+    if (!s || state !== 'done' || !s.reading) return;
+    const revealed = Array.from(els.spread.querySelectorAll('.holder .card:not(.face-down)'))
+      .map((c) => Number(c.closest('.holder').dataset.slot));
+    const data = {
+      version: 1, savedAt: Date.now(), spreadKey: s.spreadKey, question: s.question,
+      positions: s.reading.positions.map((p) => Object.assign({ card: p.card, reversed: Boolean(p.reversed), position: p.position, source: p.source },
+        p.pile != null ? { pile: p.pile, index: p.index } : {})),
+      revealed, turnedPiles: s.turned ? Array.from(s.turned) : [],
+      score: s.score || null, receiptText: s.receiptText || '', fullReceipt: s.fullReceipt, dealt: s.dealt,
+    };
+    try { localStorage.setItem(SAVE_KEY, JSON.stringify(data)); } catch (err) { /* storage full or blocked: the reading still works */ }
+  }
+  function loadSaved() {
+    try {
+      const d = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null');
+      if (!d || d.version !== 1 || !SPREADS[d.spreadKey] || !Array.isArray(d.positions) || !d.positions.length) return null;
+      const ok = d.positions.every((p, i) => p && p.position === i && Number.isInteger(p.card) && p.card >= 0 && p.card < CARDS.length &&
+        (!isPiles(d.spreadKey) || (Number.isInteger(p.pile) && Number.isInteger(p.index))));
+      if (!ok) return null;
+      if (!isPiles(d.spreadKey) && d.positions.length !== SPREADS[d.spreadKey].positions.length) return null;
+      return d;
+    } catch (err) { return null; }
+  }
+  function restoreReading(d) {
+    selectSpread(d.spreadKey);
+    renderEmptySpread();
+    const piles = isPiles(d.spreadKey);
+    const positions = d.positions;
+    const reading = {
+      positions,
+      jumpers: positions.filter((p) => p.source === 'jumper'),
+      piles() {
+        const out = Array.from({ length: SPREADS[d.spreadKey].piles.count }, () => []);
+        positions.forEach((p) => out[p.pile].push(p));
+        return out;
+      },
+    };
+    s = {
+      spreadKey: d.spreadKey, question: d.question || '', reading, score: d.score || undefined,
+      fullReceipt: d.fullReceipt, dealt: d.dealt, receiptText: d.receiptText || '',
+    };
+    els.question.value = s.question;
+    showQuestion();
+    positions.forEach(place);
+    if (piles) {
+      s.turned = new Set();
+      s.shown = 0;
+      (d.turnedPiles || []).forEach((p) => {
+        if (!reading.piles()[p]) return;
+        s.turned.add(p);
+        reading.piles()[p].forEach((placed) => {
+          const c = holder(placed.position) && holder(placed.position).querySelector('.card');
+          if (c) { turnOver(c); s.shown += 1; }
+        });
+      });
+      if (s.shown === positions.length && s.score) showVerdict();
+      else $('turnAll').hidden = false;
+    } else {
+      (d.revealed || []).forEach((i) => {
+        const c = holder(i) && holder(i).querySelector('.card');
+        if (c) turnOver(c);
+      });
+      $('saveQRow').hidden = !s.question;
+      readingBox.hidden = false;
+      $('readBtn').hidden = false;
+    }
+    els.receipt.textContent = s.receiptText;
+    els.after.classList.add('show');
+    els.table.classList.add('dealt');
+    state = 'done';
+    setStatus('Your reading is back where you left it.' +
+      (piles ? ' Tap a pile to turn its cards over.' : ' Tap each card to turn it over.') +
+      ' Tap New reading to start fresh.');
+  }
+
+  renderEmptySpread();
+  setStatus(secureOk ? idleText() : '', true);
+  showQuestion();
+  const saved = loadSaved();
+  if (saved) {
+    try { restoreReading(saved); } catch (err) { clearSaved(); state = 'idle'; s = null; renderEmptySpread(); setStatus(idleText(), true); }
+  }
+})();
+</script>
+</body>
+</html>

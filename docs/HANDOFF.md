@@ -34,8 +34,8 @@ an iPhone.
    during swipes. If jumpers fill the spread, the shuffle stops by itself.
 4. On the ding, empty positions are dealt from the top of the deck.
 5. All cards land **face down**. After the ding, tapping a card turns it over
-   sideways (so a reversed card stays reversed). Tapping a face-up card opens the card panel
-   (position and card name; Waite's words only after Dolores approves them).
+   sideways (so a reversed card stays reversed). Tapping a face-up card shows a close-up.
+   (In the `table.html` preview it opens the card panel instead.)
 6. A **receipt** fingerprint is shown; "Copy full receipt" copies everything needed
    to replay the exact reading.
 7. Nothing leaves the phone: no server, no cookies, no tracking.
@@ -63,6 +63,8 @@ wording later), a server, and AI-written prose that she can "train".
 - **Not built yet:** App Check and a per-reader limit (the two server addresses are public); Claude citations; Yes / No reading; clearing leftover build images (small monthly cost: console.cloud.google.com/gcr/images/cogent-spirit-498920-j3/us/gcf); the approval page for Waite quotes; Dolores's own wording slot.
 
 ## The Table layout (2026-11-29, branch `claude/the-table-layout`)
+
+Preview page: `table.html`, next to the live `index.html`, so Dolores can try it on her phone without changing the main page. Once she approves it, `table.html` replaces `index.html` in a follow-up pull request.
 
 Dolores picked proposal B, The Table, from the Figma file "Intuitive Shuffle Layouts", and approved the build plan.
 One screen: a slim top bar (Settings), "Ask a question", the spread switch, the spread, then the deck where
@@ -133,7 +135,8 @@ whether the Celtic Cross and the deck fit one screen.
 
 | File | Job |
 |---|---|
-| `index.html` | The page: The Table layout (one screen; Settings, question, receipt and written reading in panels), hold/tap/swipe input, swipe animations, Celtic Cross grid and list view, face-down cards, card panel, receipt |
+| `index.html` | The page: UI, hold/tap/swipe input, swipe animations, Celtic Cross grid, face-down cards, close-up, receipt |
+| `table.html` | Preview of The Table layout: same code, one-screen layout, panels, card panel, Celtic list view |
 | `engine.js` | `DIALS` (all tuning), ChaCha20 (RFC 8439), seeds (SHA-256), `createReading` (jumpers + Fisher–Yates deal), activity/jumper chance, `classifyStroke`, `swipeActivity`, `swipeJumpChance` |
 | `deck.js` | 78 card names (Waite 1910), spread positions (Celtic Cross in Dolores's order) |
 | `test/engine.test.js` | 12 tests: RFC vector, 200,000-reading chi-square fairness per position, no repeats, rarity tables, receipt replay, stroke recognition, Celtic order |
