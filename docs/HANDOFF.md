@@ -34,7 +34,8 @@ an iPhone.
    during swipes. If jumpers fill the spread, the shuffle stops by itself.
 4. On the ding, empty positions are dealt from the top of the deck.
 5. All cards land **face down**. After the ding, tapping a card turns it over
-   sideways (so a reversed card stays reversed). Tapping a face-up card shows a close-up.
+   sideways (so a reversed card stays reversed). Tapping a face-up card opens the card panel
+   (position and card name; Waite's words only after Dolores approves them).
 6. A **receipt** fingerprint is shown; "Copy full receipt" copies everything needed
    to replay the exact reading.
 7. Nothing leaves the phone: no server, no cookies, no tracking.
@@ -60,6 +61,16 @@ wording later), a server, and AI-written prose that she can "train".
 - **Dolores's decisions:** drafts of Waite's quotes may be used (each flagged approved or draft by the server); readers' questions are saved only on a ticked, default-unticked box; Claude limit $10 a month.
 - **Page:** "Get my reading" shows after the deal on One card, Three cards and Celtic Cross (not Yes / No). It shows the AI reading plus Waite's own words, and a delete button for a saved question.
 - **Not built yet:** App Check and a per-reader limit (the two server addresses are public); Claude citations; Yes / No reading; clearing leftover build images (small monthly cost: console.cloud.google.com/gcr/images/cogent-spirit-498920-j3/us/gcf); the approval page for Waite quotes; Dolores's own wording slot.
+
+## The Table layout (2026-11-29, branch `claude/the-table-layout`)
+
+Dolores picked proposal B, The Table, from the Figma file "Intuitive Shuffle Layouts", and approved the build plan.
+One screen: a slim top bar (Settings), "Ask a question", the spread switch, the spread, then the deck where
+the thumb rests. After the ding the deck steps aside and the row shows Written reading, New reading and More
+(receipt and copy). Panels act as dialogs (Close at the top, Back or Escape closes, focus returns). Sideways
+tablets show panels at the side; computers keep the card panel open on the right, Space holds the deck and
+the arrow keys move between cards. engine.js and deck.js are unchanged. Still to check on her Motorola:
+whether the Celtic Cross and the deck fit one screen.
 
 ## Decisions already made (do not reopen without Dolores)
 
@@ -122,7 +133,7 @@ wording later), a server, and AI-written prose that she can "train".
 
 | File | Job |
 |---|---|
-| `index.html` | The page: UI, hold/tap/swipe input, swipe animations, Celtic Cross grid, face-down cards, close-up, receipt |
+| `index.html` | The page: The Table layout (one screen; Settings, question, receipt and written reading in panels), hold/tap/swipe input, swipe animations, Celtic Cross grid and list view, face-down cards, card panel, receipt |
 | `engine.js` | `DIALS` (all tuning), ChaCha20 (RFC 8439), seeds (SHA-256), `createReading` (jumpers + Fisher–Yates deal), activity/jumper chance, `classifyStroke`, `swipeActivity`, `swipeJumpChance` |
 | `deck.js` | 78 card names (Waite 1910), spread positions (Celtic Cross in Dolores's order) |
 | `test/engine.test.js` | 12 tests: RFC vector, 200,000-reading chi-square fairness per position, no repeats, rarity tables, receipt replay, stroke recognition, Celtic order |
