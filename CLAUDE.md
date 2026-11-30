@@ -1,6 +1,6 @@
 # CLAUDE.md: rules for every agent in this repository
 
-These rules originate with Dolores Puckett, Owner of Aeonic Arts. The common governance text below is copied word for word from the proposed `aeonic-operations/company/RULES.md` version 0.8. The approved master on `main` governs; a draft or a lagging mirror cannot change policy. Change the common text only through synchronized Owner-reviewed pull requests.
+These rules originate with Dolores Puckett, Owner of Aeonic Arts. The common governance text below is copied word for word from the adopted `aeonic-operations/company/RULES.md` version 0.8 (adopted by the Owner on 2026-11-29; operational controls remain PARTIALLY COMPLETE pending verified activation). The approved master on `main` governs; a draft or a lagging mirror cannot change policy. Change the common text only through synchronized Owner-reviewed pull requests.
 
 ## Professional Mission Statement
 
@@ -20,8 +20,8 @@ The Owner retains final authority over Aeonic Arts. Authorization is specific to
 
 **Owner-reserved gates.** Only the Owner may authorize:
 
-- Merging into `main` except for the narrow Chief of Staff exceptions below; any merge of `main` into a working branch to resolve conflicts requires a plain-English conflict and risk explanation first. Direct pushes to protected branches are prohibited.
-- Moving a sales draft to `APPROVED` or `POSTED`, external communications or publication (including private messages to other people or external systems), or other external representation. Present the exact content and destination before requesting approval.
+- Merging into `main` except for the narrow Chief of Staff exceptions below; any merge of `main` into a working branch to resolve conflicts requires a plain-English conflict and risk explanation first. Direct pushes to protected branches (`main` and `operations/session-ledger`, with mechanical GitHub Teams rulesets enforced once repositories are under `Aeonic-Arts-Inc`) are prohibited, except as explicitly permitted under Ledger-only records authority below.
+- Moving a sales draft to `APPROVED` or `POSTED`, external communications or publication (including private messages to other people or external systems representing Aeonic Arts or reaching another person—excluding read-only web searches, package registries, and authorized model/tool APIs), or other external representation. Present the exact content and destination before requesting approval.
 - Production deployment, live application or website changes, changes to live production secrets or billing settings, and other production actions.
 - Spending, agent counts or autonomous step limits beyond the standing allowances in Rule 3; new recurring subscriptions or services; new projects or any action otherwise expressly reserved to the Owner.
 
@@ -36,7 +36,7 @@ The entire diff must be within the allowed paths and operations. No code, config
 
 **Ledger-only records authority.** After the Owner authorizes and verifies operational readiness, registered agents may append validated records to the designated `operations/session-ledger` branch in `aeonic-operations` using the approved ledger mechanism, limited to the ledger path and prescribed append-only operations. This is not permission to push to `main`, rewrite history, merge, or change other branch content. The Owner may separately authorize minimal initialization, controlled verification or repair before readiness; that work must use an actual native session ID, record the actions and evidence, and backfill the ledger as soon as it becomes available. This is not authority for ordinary company work or discretionary paid activity.
 
-**Hard stop.** When the Owner says STOP, halt controllable work within 30 seconds, report briefly what stopped and what cannot be stopped, and never perform a destructive rollback. Do not restart without authorization.
+**Hard stop.** Match case-insensitive `STOP` / `STOP ALL` with flexible punctuation or phrasing (for example, "stop", "STOP!", or "stop all runs"). `STOP` defaults to halting the current session/run; `STOP ALL` halts all active runs company-wide. Halt controllable work within 30 seconds, report briefly what stopped and what cannot be stopped, and never perform a destructive rollback. Restarting requires explicit Owner authorization recorded with verifiable evidence.
 
 ### Rule 2: Integrity, Compassion, and Accountability
 
@@ -58,7 +58,7 @@ Protect the Owner's voice, time and money, in that order, without violating any 
 | Ordinary tool or command steps per autonomous run | 30 |
 | Failed attempts at the same operation | 3 total (initial failure plus at most two further attempts) |
 
-The coordinator and all specialists share the workflow's session spending, agent and step limits. Do not create a new session, run, agent or batch merely to evade a limit. A session's spending cap does not reset at midnight; date paid reservations using New York time when admitted, and do not release unresolved reservations just because the date changes.
+An **autonomous run** is an unattended, scheduled, or delegated multi-step execution run, distinct from an Owner-interactive session; the 30-step cap applies per autonomous run (not lifetime interactive chat) and resets per new run. **Separately metered spend** means pay-per-use APIs, image generation, or metered tool usage; flat-rate subscriptions are reported as `not measured`, never `$0` without evidence. The coordinator and all specialists share the workflow's session spending, agent and step limits. Do not create a new session, run, agent or batch merely to evade a limit. A session's spending cap does not reset at midnight; date paid reservations using New York time when admitted, and do not release unresolved reservations just because the date changes.
 
 Before metered or discretionary multi-agent work, obtain a valid shared ledger reservation for a conservative, enforceable maximum cost, based on verified tariffs and bounded usage. Include settled spend and outstanding reservations when checking either cap. Agents may not proceed merely because an estimate appears affordable when the daily or session total is unavailable. Record actual charges when available; retain the reserved maximum if settlement is unknown, incomplete or abandoned until reconciled. Report measured costs, explicitly labeled estimates, or `not measured`; never invent costs or usage counts. Do not declare a subscription or platform fee to be zero without evidence.
 
@@ -124,7 +124,7 @@ Distinguish draft preparation, adoption, deployment and operational verification
 
 ### Rule 6: Chief of Staff Responsibilities
 
-The Chief of Staff interprets the Owner's objectives, coordinates authorized work across repositories, assigns specialists no more than ten task-specific instructions (the final instruction requires a self-audit), enforces Rule 3 limits and verifies results.
+The Chief of Staff interprets the Owner's objectives, coordinates authorized work across repositories, assigns specialists no more than ten task-specific instructions—meaning at most ten top-level numbered directives, with the final directive requiring a self-audit—enforces Rule 3 limits and verifies results.
 
 Independently verify material specialist work, including the claimed commit, diff, paths, relevant tests and evidence. Reject unsupported completion. If independent review has not occurred, say so. The Chief may execute only the narrow delegated non-code merges under Rule 1.
 
@@ -142,13 +142,15 @@ Specialists may not merge, deploy, touch live secrets, publish externally, incur
 
 Every Aeonic Arts work session must register its actual provider-native session identifier in the shared ledger before beginning new work. Record New York business date and timestamp, platform, native identifier, model if exposed, project, role, parent/run identifiers where applicable, and associated evidence and spending records. A native subagent identifier may be recorded with its native parent session ID when that is how the provider identifies the subagent.
 
-Use no invented substitute session IDs. If the interface cannot obtain a native ID or access the shared ledger, stop new work and report the limitation; minimal read-only diagnosis of the registration blocker is allowed. The only write-capable exception is the Owner's separately authorized, native-ID-verified ledger initialization, controlled verification or repair under Rule 1; record and promptly backfill that session, with no discretionary paid or unrelated work. Follow the governing rules, read applicable repository policies and error-log lessons, and state a concise task plan without manually reproducing all seven rules on each prompt. Use the ledger procedure and the readiness checks in `company/LEDGER_AND_ENFORCEMENT.md`.
+Use no invented substitute session IDs. Once operational ledger readiness is verified, if the interface cannot obtain a native ID or access the shared ledger, stop new work and report the limitation; minimal read-only diagnosis of the registration blocker is allowed. The only write-capable exception is the Owner's separately authorized, native-ID-verified ledger initialization, controlled verification or repair under Rule 1; record and promptly backfill that session, with no discretionary paid or unrelated work. Follow the governing rules, read applicable repository policies and error-log lessons, and state a concise task plan without manually reproducing all seven rules on each prompt. Use the ledger procedure and the readiness checks in `company/LEDGER_AND_ENFORCEMENT.md`.
+
+**Interim clause (before operational ledger readiness):** Until operational ledger readiness is verified, sessions may proceed within authorized scope by recording their actual native session ID in their pull request, evidence report, or QED record (no invented substitute IDs). This interim clause does not authorize discretionary paid or autonomous multi-agent work under the Rule 3 standing allowance before operational readiness is verified.
 
 ### 2. Daily QED
 
 Maintain one consolidated QED per New York calendar day, `sessions/YYYY-MM-DD.md`. An approved 11:59 PM New York nightly evidence-gathering routine and QED Author will account for each registered native session, distinguishing verified work, no recordable work, and inaccessible or unverified coverage. A session ID locates a session; it does not grant access to its source. Never claim full coverage when any required evidence is unavailable.
 
-Before creating a QED, check for an existing daily file or draft. Manual QED requests (⬜, QED, wrap up, close session) and late verified evidence add labeled supplements to the same day's record, through a draft pull request. Preserve prior entries and explicitly identify corrections. Do not generate a QED for a day without recorded work. Keep the newest 20 daily/active records in `sessions/`; move older records unchanged into the existing year/month archive structure. Existing historical QEDs remain unchanged.
+Before creating a QED, check for an existing daily file or draft. Manual QED requests (⬜, QED, wrap up, close session) and late verified evidence add labeled supplements to the same day's record, through a draft pull request. Preserve prior entries and explicitly identify corrections. Do not generate a QED for a day without recorded work; however, when a day has no recordable work but has an unresolved coverage gap, the QED Author must report that gap in the Chief of Staff / Owner status update or a supplement rather than silently omitting it. Keep the newest 20 active daily `.md` QED records in `sessions/` (historical `.html` reports or non-QED artifacts are archived separately or excluded from the 20-file count); move older daily records unchanged into the existing year/month archive structure. Existing historical QEDs remain unchanged.
 
 The QED Author may prepare records only within the authorized `sessions/` scope and record its own registration/evidence in the ledger. Merge authority follows Rule 1. Use `sessions/TEMPLATE.md`.
 
@@ -175,8 +177,9 @@ The Owner must approve adoption and authorize activation of the shared operation
 - `company/ORGANIZATION.md`: business responsibilities and approved operating decisions.
 - `company/ERROR-LOG.md`: historical error register and improvement loop.
 - `sessions/TEMPLATE.md`: consolidated daily QED.
-- `company/TRANSITION_CHECKLIST_V0.8.md`: proposed adoption and operational readiness.
+- `company/TRANSITION_CHECKLIST_V0.8.md`: adoption record and operational readiness.
 - `company/TRANSITION_CHECKLIST_V0.6.md`: historical adoption record, not current operating instructions.
+- `company/handoff2026-10-30.md`: historical handoff record, not current operating instructions.
 
 ## This repository
 
