@@ -61,3 +61,9 @@ test('Space holds the deck and arrow keys move between cards', () => {
   assert.match(html, /spaceHeld = true; start\(\);/);
   assert.match(html, /\{ ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 \}/);
 });
+
+test('light setting puts a deep teal placemat under each card spot, the deck and the panel card', () => {
+  assert.match(html, /--mat: #173a3e;/);
+  assert.match(html, /\.slot \.holder::before, \.deck::before, \.cp-card::before/);
+  assert.match(html, /\.pile \.stack::before/);
+});
