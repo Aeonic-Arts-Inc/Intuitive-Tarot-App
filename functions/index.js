@@ -12,7 +12,8 @@ const { runReading, deleteReading, describeError } = require('./lib/service');
 
 // Only these pages may call the server from a browser.
 const ORIGINS = [
-  'https://tsgoddessfireaf-beep.github.io',
+  'https://aeonic-arts-inc.github.io',
+  'https://tsgoddessfireaf-beep.github.io', // old Pages origin; GitHub no longer serves it (404); remove after confirming
   'https://aeonicarts.com',
   'https://www.aeonicarts.com',
   'http://localhost:8000',
