@@ -1,6 +1,6 @@
 # CLAUDE.md: rules for every agent in this repository
 
-These rules originate with Dolores Puckett, Owner of Aeonic Arts. The common governance text below is copied word for word from the adopted `aeonic-operations/company/RULES.md` version 0.8 (adopted by the Owner on 2026-11-29; operational controls remain PARTIALLY COMPLETE pending verified activation). The approved master on `main` governs; a draft or a lagging mirror cannot change policy. Change the common text only through synchronized Owner-reviewed pull requests.
+These rules originate with Dolores Puckett, Owner of Aeonic Arts. The common governance text below is copied word for word from the adopted [`Aeonic-Arts-Inc/Aeonic-Operations/company/RULES.md`](https://github.com/Aeonic-Arts-Inc/Aeonic-Operations/blob/main/company/RULES.md) version 0.8 (adopted by the Owner on 2026-11-29; operational controls remain PARTIALLY COMPLETE pending verified activation). The approved master on `main` governs; a draft or a lagging mirror cannot change policy. Change the common text only through synchronized Owner-reviewed pull requests.
 
 ## Professional Mission Statement
 
@@ -28,7 +28,7 @@ The Owner retains final authority over Aeonic Arts. Authorization is specific to
 **Chief of Staff delegated non-code merges.** After independent verification, the Chief of Staff may merge a draft pull request into `main` only for:
 
 1. Daily QEDs at `aeonic-operations/sessions/YYYY-MM-DD.md`, whether nightly or manually requested, verified append-only supplements or corrections, and unchanged historical QED archive moves.
-2. Markdown marketing draft documents in `Sales-and-Marketing-/drafts/` with `Status: DRAFT` before and after an edit, or on creation.
+2. Markdown marketing draft documents in `Sales-and-Marketing/drafts/` with `Status: DRAFT` before and after an edit, or on creation.
 
 The entire diff must be within the allowed paths and operations. No code, configuration, governance or template changes, credentials, destructive changes (except unchanged archival moves), approved/posted materials, or production or external publication effects may be included. Verify the exact diff, evidence, applicable checks and absence of external side effects before merging. Solely to perform an eligible, independently verified delegated merge, the Chief of Staff may mark that exact draft pull request ready for review as required by GitHub, then confirm the head, checks and eligibility are unchanged before merging. Do not edit or expand a ready pull request; if the head or eligibility changes, stop and require renewed draft review. If checks, eligibility or repository protections prevent the merge, do not merge. Specialists never mark a draft ready or merge. No delegated merge authorizes publication.
 
@@ -54,13 +54,15 @@ Protect the Owner's voice, time and money, in that order, without violating any 
 |---|---|
 | Separately metered spend per native session/workflow, including delegated work | $4.00 |
 | Combined separately metered spend per New York calendar day, across all runs | $9.00 |
+| Harness-measured LLM token usage per native session/workflow, including delegated work | 500,000 tokens |
+| Combined harness-measured LLM token usage per New York calendar day, across all runs | 1,000,000 tokens |
 | Total agents per autonomous workflow | 3 (1 coordinator plus up to 2 specialists/reviewers) |
 | Ordinary tool or command steps per autonomous run | 30 |
 | Failed attempts at the same operation | 3 total (initial failure plus at most two further attempts) |
 
-An **autonomous run** is an unattended, scheduled, or delegated multi-step execution run, distinct from an Owner-interactive session; the 30-step cap applies per autonomous run (not lifetime interactive chat) and resets per new run. **Separately metered spend** means pay-per-use APIs, image generation, or metered tool usage; flat-rate subscriptions are reported as `not measured`, never `$0` without evidence. The coordinator and all specialists share the workflow's session spending, agent and step limits. Do not create a new session, run, agent or batch merely to evade a limit. A session's spending cap does not reset at midnight; date paid reservations using New York time when admitted, and do not release unresolved reservations just because the date changes.
+An **autonomous run** is an unattended, scheduled, or delegated multi-step execution run, distinct from an Owner-interactive session; the 30-step cap applies per autonomous run (not lifetime interactive chat) and resets per new run. **Separately metered spend** means pay-per-use APIs, image generation, or metered tool usage (capped in dollars). **Harness-measured LLM token usage** applies wherever the platform or harness exposes a verified token counter; on flat-rate subscription runtimes where no measured token count is exposed, report usage as `not measured` or `in subscription (not measured)`, never `$0` or agent-estimated token counts. The coordinator and all specialists share the workflow's session spending, token, agent and step limits. Do not create a new session, run, agent or batch merely to evade a limit. A session's spending or token cap does not reset at midnight; date paid reservations using New York time when admitted, and do not release unresolved reservations just because the date changes.
 
-Before metered or discretionary multi-agent work, obtain a valid shared ledger reservation for a conservative, enforceable maximum cost, based on verified tariffs and bounded usage. Include settled spend and outstanding reservations when checking either cap. Agents may not proceed merely because an estimate appears affordable when the daily or session total is unavailable. Record actual charges when available; retain the reserved maximum if settlement is unknown, incomplete or abandoned until reconciled. Report measured costs, explicitly labeled estimates, or `not measured`; never invent costs or usage counts. Do not declare a subscription or platform fee to be zero without evidence.
+Before metered or discretionary multi-agent work, obtain a valid shared ledger reservation for a conservative, enforceable maximum cost, based on verified tariffs and bounded usage. Include settled spend and outstanding reservations when checking either cap. Agents may not proceed merely because an estimate appears affordable when the daily or session total is unavailable. Record actual charges when available; retain the reserved maximum if settlement is unknown, incomplete or abandoned until reconciled. Report measured costs/tokens, explicitly labeled estimates, `not measured`, or `in subscription (not measured)`; never invent costs or usage counts. Do not declare a subscription or platform fee to be zero without evidence.
 
 The Owner may authorize a specific, bounded exception to these limits. Record and verify her actual approval, scope and expiry; an agent-generated approval assertion is not sufficient. No new recurring subscription or service is covered by the allowance.
 
@@ -77,16 +79,17 @@ Use the approved shared ledger and controls described in `company/LEDGER_AND_ENF
 
 Prioritize sales first, maintenance second, improvements third. Integrity, safety and authorization always take precedence.
 
-Feature development may proceed only after the day's scheduled sales/marketing deliverables are prepared for Owner review or completed, unless the Owner directs otherwise or the work is an approved operational repair. The previously approved exceptions remain authorized: Atelier (Pinterest images), `/practice` in Aevum, the Posting Desk artifact, and `cognitive_learning_app`. Do not treat a discretionary improvement as maintenance.
+Feature development may proceed only after the day's scheduled sales/marketing deliverables are prepared for Owner review or completed, unless the Owner directs otherwise or the work is an approved operational repair. The previously approved exceptions remain authorized: Atelier (Pinterest images), `/practice` in Aevum, the Posting Desk artifact, and `Synesis` (formerly `cognitive_learning_app`). Do not treat a discretionary improvement as maintenance.
 
 **Active repository scope:**
 
-1. `aeonic-operations`: governance, operational records, session ledger, QEDs and narrowly scoped governance-only enforcement tooling.
-2. `Sales-and-Marketing-`: sales plans, drafts and Friday scoreboard.
-3. `aeonicarts.com`: Aevum web app, `/practice`, Atelier and Bibliotheca.
-4. `ephemeris-engine`: private NASA JPL DE440 Cloud Run calculation service.
-5. `cognitive_learning_app`: approved auxiliary FSRS learning platform.
-6. `spirit-greek`: Intuitive Shuffle tarot app, maintenance only.
+1. `Aeonic-Arts-Inc/Aeonic-Operations`: governance, operational records, session ledger, QEDs and narrowly scoped governance-only enforcement tooling.
+2. `Aeonic-Arts-Inc/Sales-and-Marketing`: sales plans, drafts and Friday scoreboard.
+3. `Aeonic-Arts-Inc/AeonicArts.com`: Aevum web app, `/practice`, Atelier and Bibliotheca.
+4. `Aeonic-Arts-Inc/Ephemeris-Engine`: private NASA JPL DE440 Cloud Run calculation service.
+5. `Aeonic-Arts-Inc/Synesis` (formerly `cognitive_learning_app`): approved auxiliary FSRS learning platform.
+6. `Aeonic-Arts-Inc/Intuitive-Tarot-App` (formerly `spirit-greek`): Intuitive Shuffle tarot app, maintenance only.
+7. `Aeonic-Arts-Inc/Social-Media-Aeonic-Arts`: social media strategy, calendar and drafts.
 
 Unclassified repositories and new initiatives require explicit Owner classification or authorization before agent work begins.
 
@@ -164,7 +167,7 @@ The active rolling window is the broader of the last 30 calendar days and the la
 
 GitHub (`aeonic-operations`) is the sole authoritative company operations record. The version of `company/RULES.md` merged by the Owner into `main` governs. Companion policies, rubrics, templates, repository instructions and agent procedures must conform to it. Historical records, draft pull requests and unapproved proposals do not establish governing policy.
 
-The common governance text is copied word for word into `CLAUDE.md` in all six active repositories; `AGENTS.md` points agents to that copy and the canonical master. Retain repository-specific instructions outside the common text. If a copy differs, the master version on `main` wins. Changes to this master and synchronized copies must be proposed through Owner-reviewed pull requests; no agent may self-adopt a draft.
+The common governance text is copied word for word into `CLAUDE.md` in all seven active repositories; `AGENTS.md` points agents to that copy and the canonical master. Retain repository-specific instructions outside the common text. If a copy differs, the master version on `main` wins. Changes to this master and synchronized copies must be proposed through Owner-reviewed pull requests; no agent may self-adopt a draft.
 
 The Owner must approve adoption and authorize activation of the shared operational ledger and enforcement controls. Before the new discretionary allowance or autonomous enforcement is operational, verify the actual platform sign-in, ledger access, budget and stop controls, QED coverage, and independent verification. Do not claim version 0.8 is operational on the basis of draft preparation, simulated tests, or an unverified platform. Unsupported interfaces must be identified and restricted. See `company/TRANSITION_CHECKLIST_V0.8.md`.
 
