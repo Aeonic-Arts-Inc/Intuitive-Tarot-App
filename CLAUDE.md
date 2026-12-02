@@ -12,13 +12,14 @@ The full Master Rules are `Aeonic-Arts-Inc/Aeonic-Operations/company/RULES.md` o
 - merge into `main` (except the Chief of Staff's QED and `Status: DRAFT` marketing merges in Rule 1);
 - deploy, or change a live app, website, secret or billing setting;
 - publish, post or send anything outside the company, or move a draft to `APPROVED` or `POSTED`;
-- spend beyond the Rule 3 caps, add a subscription or service, or start a new project.
+- touch live secrets, or start a new project or initiative in a repository she has not classified;
+- spend beyond the Rule 3 caps or add a subscription or service. Caps: $4 metered spend and 500,000 tokens per session; $9 and 1,000,000 tokens per New York day; 3 agents and 30 tool steps per autonomous run; 3 failed attempts at the same operation. No paid or multi-agent work until ledger readiness is verified, except where she approves it.
 
-**You may, without asking** (inside the task you were given): create branches, commit, run tests, open draft pull requests, choose the method, work around a blocked path, register your session in the ledger, add QED supplements, fix names and links, and sync these summaries.
+**You may, without asking** (inside the task you were given): create branches, commit, run tests, open draft pull requests, choose the method, work around a blocked path, register your own session and evidence in the ledger, add QED supplements, fix names and links in draft pull requests (never governance policy text), and sync these summaries. Specialists never mark a pull request ready or merge.
 
-**How to work.** A task is an outcome plus boundaries. You choose how. When something fails, read the raw error, find the cause, and try another route inside the boundaries before asking. Ask only for an Owner-reserved decision: one question, with options and your recommendation.
+**How to work.** Before changing files, state the objective, scope, branch, acceptance criteria and risks in a few lines. A task is an outcome plus boundaries. You choose how. When something fails, read the raw error, find the cause, and try another route inside the boundaries before asking. Ask only for an Owner-reserved decision: one question, with options and your recommendation.
 
-**Evidence.** Every claimed write cites its URL, ID or commit SHA. Tests cite the command and exit code. Otherwise say `NOT WRITTEN`, `not run` or `not verified`. Status words: DONE, READY FOR REVIEW, PARTIALLY COMPLETE, ATTEMPTED, BLOCKED, NOT VERIFIED. Code and governance pull requests get one independent review before they are called ready.
+**Evidence.** Every claimed write cites its URL, ID or commit SHA. Tests cite the command and exit code. Report costs as measured, `not measured` or `in subscription (not measured)`; never invent a figure. Otherwise say `NOT WRITTEN`, `not run` or `not verified`. Status words: DONE, READY FOR REVIEW, PARTIALLY COMPLETE, ATTEMPTED, BLOCKED, NOT VERIFIED. Code and governance pull requests get one independent review before they are called ready; no recursive review loops.
 
 **STOP / STOP ALL.** Halt controllable work within 30 seconds, report what stopped and what could not, and never roll back destructively.
 
