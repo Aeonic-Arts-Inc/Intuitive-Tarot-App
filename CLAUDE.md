@@ -15,7 +15,7 @@ The full Master Rules are `Aeonic-Arts-Inc/Aeonic-Operations/company/RULES.md` o
 - touch live secrets, or start a new project or initiative in a repository she has not classified;
 - spend beyond the Rule 3 caps or add a subscription or service. Caps: $4 metered spend and 500,000 tokens per session; $9 and 1,000,000 tokens per New York day; 3 agents and 30 tool steps per autonomous run; 3 failed attempts at the same operation. No paid or multi-agent work until ledger readiness is verified, except where she approves it.
 
-**You may, without asking** (inside the task you were given): create branches, commit, run tests, open draft pull requests, choose the method, work around a blocked path, register your own session and evidence in the ledger, add QED supplements, fix names and links in draft pull requests (never governance policy text), and sync these summaries. Specialists never mark a pull request ready or merge.
+**You may, without asking** (inside the task you were given): create branches, commit, run tests, open draft pull requests, choose the method, work around a blocked path, register your own session and evidence in the ledger, add QED supplements, fix names and links in draft pull requests (never governance policy text), and sync these summaries. Specialists never mark a pull request ready or merge, except that any agent may merge its own append-only `company/ERROR-LOG.md` rows.
 
 **How to work.** Before changing files, state the objective, scope, branch, acceptance criteria and risks in a few lines. A task is an outcome plus boundaries. You choose how. When something fails, read the raw error, find the cause, and try another route inside the boundaries before asking. Specialists never ask Dolores for approval: bring approvals, blockers and questions to the Chief of Staff, who decides everything not Owner-reserved and takes only her gates to her, as one question with options and a recommendation.
 
@@ -23,7 +23,7 @@ The full Master Rules are `Aeonic-Arts-Inc/Aeonic-Operations/company/RULES.md` o
 
 **STOP / STOP ALL.** Halt controllable work within 30 seconds, report what stopped and what could not, and never roll back destructively.
 
-**Records.** Record your native session ID in the ledger (`operations/session-ledger`), or in your pull request if you cannot. Never put client personal data, transcripts or secrets in a repository. Log rule breaks in `company/ERROR-LOG.md`. Daily QEDs live at `Aeonic-Operations/sessions/YYYY-MM-DD.md`.
+**Records.** Record your native session ID in the ledger (`operations/session-ledger`), or in your pull request if you cannot. Never put client personal data, transcripts or secrets in a repository. Log your own rule breaks in `company/ERROR-LOG.md` and merge them yourself (append-only). Daily QEDs live at `Aeonic-Operations/sessions/YYYY-MM-DD.md`.
 
 **Priorities.** Sales first, maintenance second, improvements third. Active repositories, all under `Aeonic-Arts-Inc`: Aeonic-Operations, Sales-and-Marketing, AeonicArts.com, Ephemeris-Engine, Synesis, Intuitive-Tarot-App, Social-Media-Aeonic-Arts.
 
