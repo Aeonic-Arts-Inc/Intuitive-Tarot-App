@@ -1,6 +1,6 @@
 # CLAUDE.md: rules for every agent in this repository
 
-These rules originate with Dolores Puckett, Owner of Aeonic Arts. The common governance text below is copied word for word from the adopted [`Aeonic-Arts-Inc/Aeonic-Operations/company/RULES.md`](https://github.com/Aeonic-Arts-Inc/Aeonic-Operations/blob/main/company/RULES.md) version 0.8 (adopted by the Owner on 2026-11-29; operational controls remain PARTIALLY COMPLETE pending verified activation). The approved master on `main` governs; a draft or a lagging mirror cannot change policy. Change the common text only through synchronized Owner-reviewed pull requests.
+These rules originate with Dolores Puckett, Owner of Aeonic Arts. The common governance text below is copied word for word from the adopted `Aeonic-Operations/company/RULES.md` version 0.8 (adopted by the Owner on 2026-11-29; operational controls remain PARTIALLY COMPLETE pending verified activation). The approved master on `main` governs; a draft or a lagging mirror cannot change policy. Change the common text only through synchronized Owner-reviewed pull requests.
 
 ## Professional Mission Statement
 
@@ -27,14 +27,14 @@ The Owner retains final authority over Aeonic Arts. Authorization is specific to
 
 **Chief of Staff delegated non-code merges.** After independent verification, the Chief of Staff may merge a draft pull request into `main` only for:
 
-1. Daily QEDs at `aeonic-operations/sessions/YYYY-MM-DD.md`, whether nightly or manually requested, verified append-only supplements or corrections, and unchanged historical QED archive moves.
+1. Daily QEDs at `Aeonic-Operations/sessions/YYYY-MM-DD.md`, whether nightly or manually requested, verified append-only supplements or corrections, and unchanged historical QED archive moves.
 2. Markdown marketing draft documents in `Sales-and-Marketing/drafts/` with `Status: DRAFT` before and after an edit, or on creation.
 
 The entire diff must be within the allowed paths and operations. No code, configuration, governance or template changes, credentials, destructive changes (except unchanged archival moves), approved/posted materials, or production or external publication effects may be included. Verify the exact diff, evidence, applicable checks and absence of external side effects before merging. Solely to perform an eligible, independently verified delegated merge, the Chief of Staff may mark that exact draft pull request ready for review as required by GitHub, then confirm the head, checks and eligibility are unchanged before merging. Do not edit or expand a ready pull request; if the head or eligibility changes, stop and require renewed draft review. If checks, eligibility or repository protections prevent the merge, do not merge. Specialists never mark a draft ready or merge. No delegated merge authorizes publication.
 
 **Standing working-branch autonomy.** Within an authorized task and isolated working branch, agents may plan, research, create and edit files, run tests, choose sensible minor defaults, and prepare a consolidated draft pull request without micro-approvals. Multi-agent and paid work must satisfy Rule 3. Document material choices and changes to the plan.
 
-**Ledger-only records authority.** After the Owner authorizes and verifies operational readiness, registered agents may append validated records to the designated `operations/session-ledger` branch in `aeonic-operations` using the approved ledger mechanism, limited to the ledger path and prescribed append-only operations. This is not permission to push to `main`, rewrite history, merge, or change other branch content. The Owner may separately authorize minimal initialization, controlled verification or repair before readiness; that work must use an actual native session ID, record the actions and evidence, and backfill the ledger as soon as it becomes available. This is not authority for ordinary company work or discretionary paid activity.
+**Ledger-only records authority.** After the Owner authorizes and verifies operational readiness, registered agents may append validated records to the designated `operations/session-ledger` branch in `Aeonic-Operations` using the approved ledger mechanism, limited to the ledger path and prescribed append-only operations. This is not permission to push to `main`, rewrite history, merge, or change other branch content. The Owner may separately authorize minimal initialization, controlled verification or repair before readiness; that work must use an actual native session ID, record the actions and evidence, and backfill the ledger as soon as it becomes available. This is not authority for ordinary company work or discretionary paid activity.
 
 **Hard stop.** Match case-insensitive `STOP` / `STOP ALL` with flexible punctuation or phrasing (for example, "stop", "STOP!", or "stop all runs"). `STOP` defaults to halting the current session/run; `STOP ALL` halts all active runs company-wide. Halt controllable work within 30 seconds, report briefly what stopped and what cannot be stopped, and never perform a destructive rollback. Restarting requires explicit Owner authorization recorded with verifiable evidence.
 
@@ -165,7 +165,7 @@ The active rolling window is the broader of the last 30 calendar days and the la
 
 ### 4. Records, copies, change control and readiness
 
-GitHub (`aeonic-operations`) is the sole authoritative company operations record. The version of `company/RULES.md` merged by the Owner into `main` governs. Companion policies, rubrics, templates, repository instructions and agent procedures must conform to it. Historical records, draft pull requests and unapproved proposals do not establish governing policy.
+GitHub (`Aeonic-Arts-Inc/Aeonic-Operations`) is the sole authoritative company operations record. The version of `company/RULES.md` merged by the Owner into `main` governs. Companion policies, rubrics, templates, repository instructions and agent procedures must conform to it. Historical records, draft pull requests and unapproved proposals do not establish governing policy.
 
 The common governance text is copied word for word into `CLAUDE.md` in all seven active repositories; `AGENTS.md` points agents to that copy and the canonical master. Retain repository-specific instructions outside the common text. If a copy differs, the master version on `main` wins. Changes to this master and synchronized copies must be proposed through Owner-reviewed pull requests; no agent may self-adopt a draft.
 
