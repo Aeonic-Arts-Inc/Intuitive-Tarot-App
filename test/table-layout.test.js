@@ -77,3 +77,9 @@ test('light setting gives cards and the cloth square corners; dark keeps rounded
   assert.match(html, /\.card \.front, \.card \.back \{[^}]*border-radius: var\(--card-radius\);/);
   assert.match(html, /\.back \{\s*border-radius: var\(--card-radius\);/);
 });
+
+test('light setting hides the dashed spot outline once a card lies on the cloth', () => {
+  const light = html.slice(html.indexOf(':root[data-theme="light"]'));
+  assert.match(light.slice(0, light.indexOf('}')), /--mat-line-filled: transparent;/);
+  assert.match(html, /\.slot \.holder:has\(\.card\) \{ border-color: var\(--mat-line-filled, var\(--mat-line\)\); \}/);
+});
