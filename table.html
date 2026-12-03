@@ -41,6 +41,7 @@
     --coins: #79c08a;
     --major: #d08a52;
     --radius: 12px;
+    --card-radius: var(--radius); /* card corners; the light setting squares them */
     --tap: 44px;
   }
   /* Parchment: the table is a shade deeper than the page, and cards get a thin teal
@@ -67,6 +68,8 @@
        so cream cards stand out on the parchment table. */
     --mat: #173a3e;
     --mat-line: #c9b892;
+    /* Square card corners, and a square mat under them, so cards read as cards. */
+    --card-radius: 0;
     --wands: #a8501f;
     --cups: #2d6a88;
     --swords: #55606c;
@@ -128,7 +131,7 @@
   }
   .deck {
     position: relative; width: var(--deck-w, min(96px, 15svh)); height: calc(var(--deck-w, min(96px, 15svh)) * 5 / 3); margin: 0 auto; cursor: grab;
-    border-radius: var(--radius); transition: box-shadow 0.3s, width 0.3s, height 0.3s; isolation: isolate;
+    border-radius: var(--card-radius); transition: box-shadow 0.3s, width 0.3s, height 0.3s; isolation: isolate;
   }
   /* After the ding the deck steps aside, smaller, so the cards have the stage. */
   .table.dealt { flex-direction: row; justify-content: center; text-align: left; }
@@ -139,7 +142,7 @@
   /* Card back: Aeonic Arts art, (c) 2026 Dolores Puckett (see COPYRIGHT.md).
      It reads the same upside down, so it never gives away a reversed card. */
   .back {
-    border-radius: var(--radius);
+    border-radius: var(--card-radius);
     background: #e6dccb url("img/card-back.jpg") center / 100% 100% no-repeat;
     box-shadow: var(--card-shadow);
   }
@@ -152,21 +155,21 @@
   .spread.three { grid-template-columns: repeat(3, minmax(0, min(104px, 17svh))); justify-content: center; }
   .slot { text-align: center; }
   .slot .label { font-size: 0.8rem; color: var(--muted); margin-bottom: 4px; min-height: 1.4em; display: flex; align-items: flex-end; justify-content: center; }
-  .slot .holder { position: relative; aspect-ratio: 7 / 12; border: 1.5px dashed var(--mat-line); border-radius: var(--radius); perspective: 600px; isolation: isolate; }
+  .slot .holder { position: relative; aspect-ratio: 7 / 12; border: 1.5px dashed var(--mat-line); border-radius: var(--card-radius); perspective: 600px; isolation: isolate; }
   /* The placemat sits just outside each card spot (light setting only; clear in dark). */
   .slot .holder::before, .deck::before, .cp-card::before {
     content: ""; position: absolute; inset: calc(-1 * var(--mat-pad, 5px)); z-index: -1;
-    background: var(--mat); border-radius: calc(var(--radius) + var(--mat-pad, 5px)); pointer-events: none;
+    background: var(--mat); border-radius: var(--card-radius); pointer-events: none;
   }
   .pile .holder::before { display: none; }
   .pile .stack { isolation: isolate; }
   .pile .stack::before {
     content: ""; position: absolute; inset: -5px; z-index: -1; background: var(--mat);
-    border-radius: calc(var(--radius) + 5px); pointer-events: none;
+    border-radius: var(--card-radius); pointer-events: none;
   }
   .card { position: absolute; inset: 0; transform-style: preserve-3d; transition: transform 0.6s; }
   .card.face-down { transform: rotateY(180deg); }
-  .card .front, .card .back { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; border-radius: var(--radius); }
+  .card .front, .card .back { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; border-radius: var(--card-radius); }
   .card .back { transform: rotateY(180deg); }
   .front {
     background: linear-gradient(160deg, #f6efdf, #e6dac0); color: #173a3e; border: 2px solid var(--accent, var(--gold));
@@ -226,7 +229,7 @@
   .spread.yesno .holder:last-child .front .name { white-space: normal; }
   .spread.yesno .front .foot { font-size: 0.75rem; margin-top: auto; }
   .spread.yesno .front.has-art .name { display: block; position: absolute; top: 0; left: 0; right: 0; padding: 2px 4px;
-    background: rgba(234, 223, 205, 0.94); color: #0e343a; border-radius: var(--radius) var(--radius) 0 0; }
+    background: rgba(234, 223, 205, 0.94); color: #0e343a; border-radius: var(--card-radius) var(--card-radius) 0 0; }
   .holder.ace .front { box-shadow: 0 0 0 3px var(--gold), var(--card-shadow); }
   .verdict { padding: 12px; text-align: center; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); }
   .verdict .answer { font-size: 1.6rem; color: var(--gold); margin: 0 0 6px; }
@@ -237,7 +240,7 @@
   }
   .holder .card { cursor: pointer; }
 
-  .flyer { position: fixed; z-index: 10; pointer-events: none; border-radius: var(--radius); }
+  .flyer { position: fixed; z-index: 10; pointer-events: none; border-radius: var(--card-radius); }
   .after { display: none; gap: 8px; }
   .after.show { display: flex; }
   .after .btn { flex: 1 1 auto; padding: 8px 10px; }

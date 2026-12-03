@@ -67,3 +67,12 @@ test('light setting puts a deep teal placemat under each card spot, the deck and
   assert.match(html, /\.slot \.holder::before, \.deck::before, \.cp-card::before/);
   assert.match(html, /\.pile \.stack::before/);
 });
+
+test('light setting gives cards and their placemat square corners; dark keeps rounded', () => {
+  const light = html.slice(html.indexOf(':root[data-theme="light"]'));
+  assert.match(html, /--card-radius: var\(--radius\);/);
+  assert.match(light.slice(0, light.indexOf('}')), /--card-radius: 0;/);
+  assert.match(html, /background: var\(--mat\); border-radius: var\(--card-radius\);/);
+  assert.match(html, /\.card \.front, \.card \.back \{[^}]*border-radius: var\(--card-radius\);/);
+  assert.match(html, /\.back \{\s*border-radius: var\(--card-radius\);/);
+});
