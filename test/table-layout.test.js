@@ -62,17 +62,18 @@ test('Space holds the deck and arrow keys move between cards', () => {
   assert.match(html, /\{ ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 \}/);
 });
 
-test('light setting puts a deep teal placemat under each card spot, the deck and the panel card', () => {
+test('light setting lays the spread on one deep teal reading cloth, not a frame per card', () => {
   assert.match(html, /--mat: #173a3e;/);
-  assert.match(html, /\.slot \.holder::before, \.deck::before, \.cp-card::before/);
-  assert.match(html, /\.pile \.stack::before/);
+  assert.match(html, /background: var\(--mat\); padding: var\(--mat-space\);/);
+  assert.match(html, /--mat-space: 0px;/);
+  assert.match(html, /--mat-label: #e9dcc3;/);
+  assert.doesNotMatch(html, /holder::before|deck::before|cp-card::before|stack::before/);
 });
 
-test('light setting gives cards and their placemat square corners; dark keeps rounded', () => {
+test('light setting gives cards and the cloth square corners; dark keeps rounded', () => {
   const light = html.slice(html.indexOf(':root[data-theme="light"]'));
   assert.match(html, /--card-radius: var\(--radius\);/);
   assert.match(light.slice(0, light.indexOf('}')), /--card-radius: 0;/);
-  assert.match(html, /background: var\(--mat\); border-radius: var\(--card-radius\);/);
   assert.match(html, /\.card \.front, \.card \.back \{[^}]*border-radius: var\(--card-radius\);/);
   assert.match(html, /\.back \{\s*border-radius: var\(--card-radius\);/);
 });
