@@ -35,6 +35,8 @@
     --sheet-shadow: 0 -8px 28px rgba(0, 0, 0, 0.5);
     --mat: transparent;
     --mat-line: var(--slot-line);
+    --mat-space: 0px;
+    --mat-label: var(--muted);
     --wands: #e08a4f;
     --cups: #6aa6e0;
     --swords: #c9cfdb;
@@ -64,10 +66,12 @@
     --scrim: rgba(38, 30, 20, 0.45);
     --card-shadow: 0 0 0 1px rgba(23, 58, 62, 0.45), 0 4px 12px rgba(60, 40, 15, 0.38);
     --sheet-shadow: 0 -8px 28px rgba(60, 40, 15, 0.3);
-    /* Placemat: a deep teal mat under each card spot, the deck and the card in the panel,
-       so cream cards stand out on the parchment table. */
+    /* Reading cloth: one deep teal mat on the table that the spread's cards lie on,
+       so cream cards stand out from the parchment. */
     --mat: #173a3e;
     --mat-line: #c9b892;
+    --mat-space: 12px;
+    --mat-label: #e9dcc3;
     /* Square card corners, and a square mat under them, so cards read as cards. */
     --card-radius: 0;
     --wands: #a8501f;
@@ -131,7 +135,7 @@
   }
   .deck {
     position: relative; width: var(--deck-w, min(96px, 15svh)); height: calc(var(--deck-w, min(96px, 15svh)) * 5 / 3); margin: 0 auto; cursor: grab;
-    border-radius: var(--card-radius); transition: box-shadow 0.3s, width 0.3s, height 0.3s; isolation: isolate;
+    border-radius: var(--card-radius); transition: box-shadow 0.3s, width 0.3s, height 0.3s;
   }
   /* After the ding the deck steps aside, smaller, so the cards have the stage. */
   .table.dealt { flex-direction: row; justify-content: center; text-align: left; }
@@ -150,23 +154,14 @@
   .status.quiet { color: var(--muted); }
 
   /* Spread */
-  .spread { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(90px, 1fr)); }
+  .spread { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(90px, 1fr));
+    /* The reading cloth: clear in dark, a teal mat under the whole spread in light. */
+    background: var(--mat); padding: var(--mat-space); border-radius: var(--card-radius); }
   .spread.one { grid-template-columns: minmax(100px, min(140px, 20svh)); justify-content: center; }
   .spread.three { grid-template-columns: repeat(3, minmax(0, min(104px, 17svh))); justify-content: center; }
   .slot { text-align: center; }
-  .slot .label { font-size: 0.8rem; color: var(--muted); margin-bottom: 4px; min-height: 1.4em; display: flex; align-items: flex-end; justify-content: center; }
+  .slot .label { font-size: 0.8rem; color: var(--mat-label); margin-bottom: 4px; min-height: 1.4em; display: flex; align-items: flex-end; justify-content: center; }
   .slot .holder { position: relative; aspect-ratio: 7 / 12; border: 1.5px dashed var(--mat-line); border-radius: var(--card-radius); perspective: 600px; isolation: isolate; }
-  /* The placemat sits just outside each card spot (light setting only; clear in dark). */
-  .slot .holder::before, .deck::before, .cp-card::before {
-    content: ""; position: absolute; inset: calc(-1 * var(--mat-pad, 5px)); z-index: -1;
-    background: var(--mat); border-radius: var(--card-radius); pointer-events: none;
-  }
-  .pile .holder::before { display: none; }
-  .pile .stack { isolation: isolate; }
-  .pile .stack::before {
-    content: ""; position: absolute; inset: -5px; z-index: -1; background: var(--mat);
-    border-radius: var(--card-radius); pointer-events: none;
-  }
   .card { position: absolute; inset: 0; transform-style: preserve-3d; transition: transform 0.6s; }
   .card.face-down { transform: rotateY(180deg); }
   .card .front, .card .back { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; border-radius: var(--card-radius); }
@@ -192,14 +187,14 @@
      the screen's height as well as its width, so the cross and the deck show together. */
   .spread.celtic {
     --gap: 14px;
-    --cw: min(72px, calc((min(100vw - 32px, 688px) - 3 * var(--gap)) / 4), calc((100svh - 340px) / 7.6));
+    --cw: min(72px, calc((min(100vw - 32px - 2 * var(--mat-space), 688px) - 3 * var(--gap)) / 4), calc((100svh - 340px) / 7.6));
     grid-template-columns: repeat(4, var(--cw));
     grid-template-rows: repeat(8, calc(var(--cw) * 6 / 7));
     gap: 5px var(--gap); justify-content: center;
   }
   .spread.celtic .slot { position: relative; }
   .spread.celtic .label { display: none; }
-  .spread.celtic .holder { aspect-ratio: auto; height: 100%; --mat-pad: 3px; }
+  .spread.celtic .holder { aspect-ratio: auto; height: 100%; }
   .spread.celtic .c1 { grid-area: 4 / 2 / 6 / 3; }
   .spread.celtic .c2 { grid-area: 4 / 2 / 6 / 3; z-index: 2; transform: rotate(90deg) scale(0.8); }
   .spread.celtic .c3 { grid-area: 6 / 2 / 8 / 3; }
@@ -272,7 +267,7 @@
   .sheet-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 12px; flex-wrap: wrap; }
   /* The card panel: position, card name and, once Dolores approves them, Waite's words. */
   .cp-body { display: flex; gap: 14px; align-items: flex-start; margin-top: 6px; }
-  .cp-card { position: relative; flex: none; width: 72px; aspect-ratio: 7 / 12; transition: width 0.25s; isolation: isolate; margin: 5px; }
+  .cp-card { position: relative; flex: none; width: 72px; aspect-ratio: 7 / 12; transition: width 0.25s; }
   .cp-card .card { transition: none; }
   .cardsheet.large .cp-body { flex-direction: column; align-items: center; }
   .cardsheet.large .cp-card { width: min(240px, 62vw); }
