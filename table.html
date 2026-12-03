@@ -72,6 +72,8 @@
     --mat-line: #c9b892;
     --mat-space: 12px;
     --mat-label: #e9dcc3;
+    /* Once a card lies on the cloth, its empty-spot outline goes away. */
+    --mat-line-filled: transparent;
     /* Square card corners, and a square mat under them, so cards read as cards. */
     --card-radius: 0;
     --wands: #a8501f;
@@ -162,6 +164,7 @@
   .slot { text-align: center; }
   .slot .label { font-size: 0.8rem; color: var(--mat-label); margin-bottom: 4px; min-height: 1.4em; display: flex; align-items: flex-end; justify-content: center; }
   .slot .holder { position: relative; aspect-ratio: 7 / 12; border: 1.5px dashed var(--mat-line); border-radius: var(--card-radius); perspective: 600px; isolation: isolate; }
+  .slot .holder:has(.card) { border-color: var(--mat-line-filled, var(--mat-line)); }
   .card { position: absolute; inset: 0; transform-style: preserve-3d; transition: transform 0.6s; }
   .card.face-down { transform: rotateY(180deg); }
   .card .front, .card .back { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; border-radius: var(--card-radius); }
